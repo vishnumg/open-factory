@@ -1,0 +1,11 @@
+description: A Debian sandbox with the stable Rust toolchain, git and the GitHub CLI, for building and testing ofr.
+instanceShape:
+  vcpus: 4
+  memoryGb: 8
+platform:
+  os: linux
+  linux:
+    dockerImage: rust:1-bookworm
+setupCommands:
+  - rustup component add clippy rustfmt
+  - apt-get update && apt-get install -y --no-install-recommends gh
