@@ -12,6 +12,9 @@ Factory Spec, in the repository vishnumg/open-factory-runtime.
   and check the diff of the expected files.
 - Before opening the pull request, `cargo fmt --all`, `cargo clippy --all-targets
   -- -D warnings` and `cargo test` must all pass.
+- Name the branch for the change it holds, in a few lowercase words joined by
+  hyphens (for example `factory-ls-blueprint-column`); never a generated or
+  numbered name.
 - Open the pull request with `gh`, saying what changed and how you verified it.
 
 When review comments come back, address each one on the same branch.
