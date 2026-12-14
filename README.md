@@ -1,26 +1,56 @@
 # ofr-dev
 
-The factory that develops [ofr](https://github.com/vishnumg/open-factory-runtime),
-the Rust runtime for the [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
-0.1. ofr runs it, so ofr is its own first user. It started from `ofr init`.
+`ofr-dev` is the [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
+0.1 factory that develops
+[Open Factory Runtime](https://github.com/vishnumg/open-factory-runtime) (`ofr`).
+It takes requests through to reviewed pull requests, and runs on ofr itself, which
+makes ofr its own first user. It was created with `ofr init`.
 
-| Path | What it is |
+## Structure
+
+| Path | Contents |
 | --- | --- |
-| `factory.yaml` | Repositories, defaults for every worker, and the blueprint |
-| `workers/<name>/worker.md` | One worker each: settings above `---`, its prompt below |
+| `factory.yaml` | Repositories, secrets, defaults for every worker, and the blueprint |
+| `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
 | `runners/rust.yaml` | The sandbox workers run in: Debian with stable Rust, git and `gh` |
 
-The blueprint runs triage → implement → review → handoff. The review stage
-has an approval gate where a person approves the change or asks for more.
+## Workflow
 
-## Running it
+The foreman drives the blueprint:
+
+```text
+start → triage → implement → review → handoff → end
+           │          ▲           │
+           │          └─ changes ─┘
+           └──── question or unclear ────► handoff
+```
+
+| Stage | Worker | Purpose |
+| --- | --- | --- |
+| `triage` | `triage` | Determines what is being asked, which repositories are involved, and whether it is a code change. Questions and unclear requests go straight to `handoff` |
+| `implement` | `implement` | Makes the change on a branch and opens a pull request |
+| `review` | `review` | Reviews the pull request. Its `approval` gate asks a person to approve the change or ask for changes, which return it to `implement` |
+| `handoff` | `foreman` | Reports the result where the request came from, with links to any pull requests |
+
+## Usage
+
+Requirements: an installed `ofr` and `ofrd`, Docker, and the `claude` binary. See
+the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
+
+`ofrd` reads secret values from its own environment. Start it with these set:
+
+| Variable | Purpose |
+| --- | --- |
+| `GITHUB_TOKEN` | Cloning the repositories, and pushing and opening pull requests from workers |
+| `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude credentials for the workers |
 
 ```sh
-ofr validate .
-ofr config . implement           # the settings the implement worker runs with
+ofr validate .                   # check the factory against the spec
+ofr config . implement           # show the settings the implement worker runs with
+ofr run "Add a --version flag"   # run a request through the blueprint
 ofr run --worker triage "What does ofr still need for §5.4 automations?"
 ```
 
-ofrd reads secret values from its own environment, so start it with
-`GITHUB_TOKEN` and `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`) set.
+When a task reaches the review gate, answer it in the terminal or with
+`ofr answer TASK "approved"`.
