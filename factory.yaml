@@ -14,8 +14,13 @@ repositories:
     name: open-factory
     deferred: true
 
-# Names only; ofrd supplies the values from its environment.
-secrets: [GITHUB_TOKEN]
+# Names only; ofrd supplies the values from its environment, then Infisical.
+secrets: [GITHUB_TOKEN, SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN]
+
+# Slack: a mention of the bot starts a task (automations/slack-mention), and
+# the task talks in that message's thread.
+integrations:
+  - type: slack
 
 # Defaults every worker inherits unless its worker.md overrides them.
 workerDefaults:
@@ -67,5 +72,8 @@ blueprint:
           when: The review and the approval gate approved the change.
     handoff:
       worker: foreman
-      prompt: Report the result where the request came from, with links to any pull requests.
+      prompt: >-
+        Write the reply to the requester: the outcome, with links to any pull
+        requests. ofr posts your final message where the request came from (the
+        Slack thread, if it came from Slack), so end with just that reply.
       to: end

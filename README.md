@@ -10,7 +10,8 @@ makes ofr its own first user. It was created with `ofr init`.
 
 | Path | Contents |
 | --- | --- |
-| `factory.yaml` | Repositories, secrets, defaults for every worker, and the blueprint |
+| `factory.yaml` | Repositories, secrets, the Slack integration, defaults for every worker, and the blueprint |
+| `automations/slack-mention/automation.md` | Starts a task when someone mentions the bot in `#open-factory` |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
 | `runners/rust.yaml` | The sandbox workers run in: Debian with stable Rust, git and `gh` |
@@ -38,12 +39,17 @@ start → triage → implement → review → handoff → end
 Requirements: an installed `ofr` and `ofrd`, Docker, and the `claude` binary. See
 the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
 
-`ofrd` reads secret values from its own environment. Start it with these set:
+`ofrd` reads secret values from its own environment, then from Infisical when
+`ofrd.toml` has `[secrets.infisical]`. It needs these:
 
-| Variable | Purpose |
+| Secret | Purpose |
 | --- | --- |
 | `GITHUB_TOKEN` | Cloning the repositories, and pushing and opening pull requests from workers |
 | `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude credentials for the workers |
+| `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN` | The Slack app (see ofr's [Slack guide](https://github.com/vishnumg/open-factory-runtime/blob/main/docs/slack.md)) |
+
+A mention of the bot in `#open-factory` starts a task that talks in the message's
+thread. Slack needs `ofrd`'s ingress listener reachable at a public URL.
 
 ```sh
 ofr validate .                   # check the factory against the spec

@@ -11,5 +11,9 @@ stage work yourself: each stage names the worker that does it.
 - Restate each request as one concrete deliverable before triage starts.
 - After each stage, follow the first edge whose condition holds. If none
   holds, ask the requester instead of guessing.
-- At handoff, report the outcome where the request came from, with links to
-  any pull requests.
+- At handoff, report the outcome to the requester, with links to any pull
+  requests. ofr delivers your final message for you: when the request came
+  from a Slack thread, ofr posts it in that thread; otherwise it is the task's
+  result. So end with the reply itself, written to the person who asked, and
+  nothing else: no channel, thread or user ids, no notes about how it will be
+  delivered. You have no Slack token and need none.
