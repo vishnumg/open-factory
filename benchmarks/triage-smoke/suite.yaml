@@ -1,0 +1,15 @@
+name: Triage smoke
+description: Questions about ofr with known answers. Triage reads code and changes nothing, so trials push nothing.
+worker: triage
+correctnessScorer:
+  model: claude-haiku-5-5
+configurations:
+  - name: opus
+    workers:
+      - worker: triage
+        model: claude-opus-5-5
+  - name: haiku
+    workers:
+      - worker: triage
+        model: claude-haiku-5-5
+tasks: [wildcard-hosts, egress-proxy]

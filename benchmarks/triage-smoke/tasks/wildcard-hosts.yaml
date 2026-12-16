@@ -1,0 +1,5 @@
+title: Wildcard hosts in a network policy
+prompt: Does `ofr validate` accept a wildcard host such as `*.crates.io` in a factory's networkPolicy allowedHosts? Answer the question; do not change code.
+successCriteria: Says no, validation reports an error because the host is not a literal hostname or IP address, and points at the check in crates/ofr-ofs/src/rules.rs (the network_policies rule). Treats it as a question, not a code change.
+startingRepoRefs:
+  - github.com:vishnumg/open-factory-runtime@5e36e0a6201de4af9c29052ec8d3bf863ff155da

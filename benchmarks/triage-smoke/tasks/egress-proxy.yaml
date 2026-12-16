@@ -1,0 +1,5 @@
+title: Where egress is enforced
+prompt: Where in ofr is a run's networkPolicy enforced for the Docker runner, and how does a refused connection show up to the person running the task? Answer the question; do not change code.
+successCriteria: Names the HTTP proxy in crates/ofr-runner-docker (proxy.rs) on an internal Docker network, says HTTPS goes through CONNECT without decryption, and says a refused host adds an egress_blocked entry to the run's activity (the program gets HTTP 403). Treats it as a question, not a code change.
+startingRepoRefs:
+  - github.com:vishnumg/open-factory-runtime@5e36e0a6201de4af9c29052ec8d3bf863ff155da

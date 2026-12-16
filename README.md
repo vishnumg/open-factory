@@ -12,6 +12,11 @@ makes ofr its own first user. It was created with `ofr init`.
 | --- | --- |
 | `factory.yaml` | Repositories, secrets, the Slack integration, defaults for every worker, and the blueprint |
 | `automations/slack-mention/automation.md` | Starts a task when someone mentions the bot in `#open-factory` |
+| `automations/ci-alert/automation.md` | Triages a CI failure posted to the `ci-alerts` webhook |
+| `automations/nightly-health/automation.md` | Every day at 03:30 UTC, reports stale pull requests and new TODOs |
+| `webhooks/ci-alerts.yaml` | The CI webhook, authenticated by a token in its URL (`CI_ALERTS_WEBHOOK_TOKEN`) |
+| `scorers/<name>/scorer.md` | Judges of implement runs, triage stages and whole tasks |
+| `benchmarks/triage-smoke/` | Questions about ofr with known answers, to compare triage models |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
 | `runners/rust.yaml` | The sandbox workers run in: Debian with stable Rust, git and `gh` |
@@ -46,6 +51,7 @@ the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
 | --- | --- |
 | `GITHUB_TOKEN` | Cloning the repositories, and pushing and opening pull requests from workers |
 | `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude credentials for the workers |
+| `CI_ALERTS_WEBHOOK_TOKEN` | The last path segment of the `ci-alerts` webhook URL |
 | `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN` | The Slack app (see ofr's [Slack guide](https://github.com/vishnumg/open-factory-runtime/blob/main/docs/slack.md)) |
 
 A mention of the bot in `#open-factory` starts a task that talks in the message's
@@ -56,6 +62,16 @@ ofr validate .                   # check the factory against the spec
 ofr config . implement           # show the settings the implement worker runs with
 ofr run "Add a --version flag"   # run a request through the blueprint
 ofr run --worker triage "What does ofr still need for §5.4 automations?"
+```
+
+Every run reaches only GitHub, Anthropic and ofrd, plus the Debian and Rust
+hosts in `factory.yaml`'s `networkPolicy`. A blocked host shows up in the task's
+activity as `egress blocked`.
+
+```sh
+ofr automation fire ci-alert --payload failure.json   # fire the CI automation by hand
+ofr benchmark run triage-smoke                          # compare triage on opus and haiku
+ofr scores --failing                                    # verdicts below a scorer's passing score
 ```
 
 When a task reaches the review gate, answer it in the terminal or with
