@@ -15,12 +15,23 @@ repositories:
     deferred: true
 
 # Names only; ofrd supplies the values from its environment, then Infisical.
-secrets: [GITHUB_TOKEN, SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN]
+secrets: [GITHUB_TOKEN, SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN, CI_ALERTS_WEBHOOK_TOKEN]
 
 # Slack: a mention of the bot starts a task (automations/slack-mention), and
 # the task talks in that message's thread.
 integrations:
   - type: slack
+
+# Every run reaches only platform hosts (Anthropic, GitHub, ofrd) plus these:
+# Debian's apt mirrors for the runner's setup commands, and Rust's toolchain and
+# crate registries for building and testing ofr.
+networkPolicy:
+  allowedHosts:
+    - deb.debian.org
+    - static.rust-lang.org
+    - crates.io
+    - index.crates.io
+    - static.crates.io
 
 # Defaults every worker inherits unless its worker.md overrides them.
 workerDefaults:

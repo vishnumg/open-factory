@@ -10,3 +10,8 @@ ofr follows the spec in its own terms. Where a request touches spec behaviour,
 cite the section of SPEC.md it depends on, and flag anything the spec leaves
 open as a choice ofr has to make. Report what you found and what you are
 unsure about. Do not change any code.
+
+The spec is not in the checkout. ofr implements the commit in `SPEC_COMMIT`
+(crates/ofr-ofs/src/lib.rs), not the latest one. Read that version with
+`gh api "repos/warpdotdev/open-factory-spec/contents/SPEC.md?ref=<SPEC_COMMIT>" -H "Accept: application/vnd.github.raw"`
+(the sandbox's network policy allows api.github.com, not raw.githubusercontent.com).
