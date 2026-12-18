@@ -6,6 +6,9 @@
 It takes requests through to reviewed pull requests, and runs on ofr itself, which
 makes ofr its own first user. It was created with `ofr init`.
 
+This repository also holds [`software`](software/), a general factory for
+projects of any kind.
+
 ## Structure
 
 | Path | Contents |
