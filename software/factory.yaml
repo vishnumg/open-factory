@@ -1,0 +1,117 @@
+# An Open Factory Spec 0.1 factory.
+# Spec: https://github.com/warpdotdev/open-factory-spec
+schemaVersion: "0.1"
+name: "software"
+description: Builds and changes software projects of any kind (web apps, CLIs, libraries), from requests to reviewed pull requests.
+
+codeForges: [github]
+
+# The projects this factory works on. Every one is deferred: a task names its
+# project at launch with `ofr run --repo OWNER/NAME`, and only that repository
+# is checked out. To add a project, add a line here and run `ofr factory add`.
+repositories:
+  - owner: vishnumg
+    name: air-strings
+    deferred: true
+
+# Names only; ofrd supplies the values from its environment, then Infisical.
+secrets: [GITHUB_TOKEN]
+
+# Every run reaches only platform hosts (Anthropic, GitHub, ofrd) plus these:
+# the package registries of the languages in the runner image, Ubuntu's
+# mirrors, rustup, and the hosts Playwright downloads its browsers from.
+# A project that needs another host adds it here.
+networkPolicy:
+  allowedHosts:
+    - registry.npmjs.org
+    - pypi.org
+    - files.pythonhosted.org
+    - proxy.golang.org
+    - sum.golang.org
+    - sh.rustup.rs
+    - static.rust-lang.org
+    - crates.io
+    - index.crates.io
+    - static.crates.io
+    - archive.ubuntu.com
+    - security.ubuntu.com
+    - cdn.playwright.dev
+    - playwright.download.prss.microsoft.com
+
+# Defaults every worker inherits unless its worker.md overrides them.
+workerDefaults:
+  harness:
+    type: claude-code
+    model: claude-opus-5-5
+  runner: general
+  secrets: [GITHUB_TOKEN]
+
+# How work moves through the factory. The foreman drives it and hands each
+# stage to the worker named on it. Edges are chosen by their `when` conditions,
+# in order.
+blueprint:
+  worker: foreman
+  start:
+    to: triage
+  stages:
+    triage:
+      worker: triage
+      outputs: >-
+        What is being asked, the project's kind and stack, how the project
+        verifies itself, and the route: implement, plan or handoff.
+      prompt:
+        file: stages/triage.md
+      to:
+        - stage: handoff
+          when: The request is a question, names no project, or is too unclear to act on.
+        - stage: plan
+          when: The request starts a new project, or is a feature with design choices to make.
+        - stage: implement
+          when: The request is a small, clear code change.
+    plan:
+      worker: plan
+      inputs: The triage findings, and the person's comments when the plan comes back.
+      outputs: >-
+        The plan: the approach, the stack for a new project, the files to
+        change or add, how the change will be verified, and the first slice.
+      prompt:
+        file: stages/plan.md
+      gates:
+        plan-approval:
+          prompt: Read the plan. Approve it, or say what to change.
+          outputs: "'approved' to start implementing, or 'changes' with what to change."
+      to:
+        - stage: plan
+          when: The plan-approval gate asked for changes.
+        - stage: implement
+          when: The plan-approval gate approved the plan.
+    implement:
+      worker: implement
+      inputs: The triage findings, the approved plan if there is one, and review comments when the change comes back.
+      outputs: A pull request URL, the checks that were run and their results.
+      prompt:
+        file: stages/implement.md
+      to: review
+    review:
+      worker: review
+      inputs: The pull request from implement.
+      outputs: "'approve', or 'changes' with review comments."
+      prompt:
+        file: stages/review.md
+      gates:
+        approval:
+          when: The review approves the pull request.
+          prompt: Read the pull request and the review, and try the change if you like. Approve it, or ask for changes.
+          outputs: "'approved' to hand off, or 'changes' with what to change."
+      to:
+        - stage: implement
+          when: The review or the approval gate asked for changes.
+        - stage: handoff
+          when: The review and the approval gate approved the change.
+    handoff:
+      worker: foreman
+      prompt: >-
+        Write the reply to the requester: the outcome, with links to any pull
+        requests and how to run or try the change. ofr posts your final message
+        where the request came from, so end with just that reply.
+      to: end

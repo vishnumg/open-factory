@@ -1,0 +1,12 @@
+description: >-
+  The Dev Containers universal image, the image GitHub Codespaces uses when a
+  project names none: Ubuntu with Node.js, Python, Go, Java, .NET, Ruby, PHP,
+  C++, git and the GitHub CLI. Workers install anything else a project needs,
+  such as Rust or Playwright's browsers, during the run.
+instanceShape:
+  vcpus: 4
+  memoryGb: 8
+platform:
+  os: linux
+  linux:
+    dockerImage: mcr.microsoft.com/devcontainers/universal:6-noble
