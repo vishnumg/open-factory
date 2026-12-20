@@ -24,6 +24,5 @@ Say in the pull request what you checked, and what a headless browser cannot
 show (real camera input, audio output, gestures, performance on a real device),
 so the person knows what to try themselves.
 
-Hosts a page loads at run time (CDNs, model files) must be in the factory's
-`networkPolicy`; a blocked host shows as `egress blocked` in the task's
-activity. Report it rather than working around it.
+Runs have open internet access, so a page can load CDNs and model files at run
+time. If a host is unreachable, report it rather than working around it.

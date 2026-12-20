@@ -81,11 +81,9 @@ ofr run --factory software --worker triage --repo vishnumg/air-strings "How is p
 Answer a gate in the terminal, in the control centre, or with
 `ofr answer TASK "approved"` (or `"changes: ..."`).
 
-Every run reaches only GitHub, Anthropic and ofrd, plus the package registries,
-Ubuntu mirrors and Playwright hosts in `factory.yaml`'s `networkPolicy`. A
-project that loads something else at run time, such as a model from a CDN,
-needs its host added there; a blocked host shows up in the task's activity as
-`egress blocked`.
+Runs have open internet access: `factory.yaml` sets no `networkPolicy`, so
+workers can read documentation, and projects can load packages, CDNs and model
+files from any host.
 
 The runner image is several gigabytes, so the first run pulls it for a while;
 later runs use Docker's cache.
