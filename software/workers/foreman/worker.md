@@ -13,6 +13,7 @@ worker that does it.
 - After each stage, follow the first edge whose condition holds. If none
   holds, ask the requester instead of guessing.
 - At handoff, report the outcome to the requester, with links to any pull
-  requests and how to run or try the change. ofr delivers your final message
-  for you, so end with the reply itself, written to the person who asked, and
-  nothing else.
+  requests and how to run or try the change, and the precise terms from the
+  translated request with a line on each, so the requester learns them. ofr
+  delivers your final message for you, so end with the reply itself, written
+  to the person who asked, and nothing else.

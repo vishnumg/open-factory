@@ -17,7 +17,7 @@ project gets a `CLAUDE.md` in its first pull request.
 | `factory.yaml` | The code forge, secrets, network policy, defaults for every worker, and the blueprint |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
-| `skills/<name>/SKILL.md` | Knowledge shared by every worker: starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md` |
+| `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md` |
 | `runners/general.yaml` | The sandbox: the Dev Containers universal image (Node.js, Python, Go, Java, .NET, Ruby, PHP, C++, git, `gh`) |
 | `scorers/<name>/scorer.md` | Judges of whole tasks and of implement runs |
 
@@ -34,8 +34,8 @@ start → triage ─┬─ small, clear change ───────────
 
 | Stage | Worker | Purpose |
 | --- | --- | --- |
-| `triage` | `triage` | Works out what is asked, the project's kind and stack, and how it checks itself. Picks the route |
-| `plan` | `plan` | For new projects and larger features: the data shape, approach, stack, acceptance criteria, verification, files and first slice. Its `plan-approval` gate asks a person to approve the plan or ask for changes |
+| `triage` | `triage` | Translates the request into the precise terms a senior engineer or designer would use, each explained in one line. Works out what is asked, the project's kind and stack, and how it checks itself. Picks the route |
+| `plan` | `plan` | For new projects, larger features, and requests whose translation added assumptions: opens with the translated request for you to confirm, then the data shape, approach, stack, acceptance criteria, verification, files and first slice. Its `plan-approval` gate asks a person to approve the plan or ask for changes |
 | `implement` | `implement` | Makes the change on a branch, runs the project's checks, checks it the way a user would, and opens a pull request |
 | `review` | `review` | Tries to break the pull request and reports only the problems it can show with a command, including security. Its `approval` gate asks a person to approve the change or ask for changes, which return it to `implement` |
 | `handoff` | `foreman` | Reports the result to the requester, with links and how to try the change |
@@ -94,4 +94,6 @@ later runs use Docker's cache.
 
 The planning, bug-fixing, verification and review practices adapt ideas from
 [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan
-(MIT licence).
+(MIT licence). The `translate-intent` skill follows the "prompt translator"
+xQc built on stream after Lauren Tan's advice on precise vocabulary: restate
+the request in precise terms and explain each one before building.

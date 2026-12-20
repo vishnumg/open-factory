@@ -55,28 +55,32 @@ blueprint:
     triage:
       worker: triage
       outputs: >-
-        What is being asked, the project's kind and stack, how the project
-        verifies itself, and the route: implement, plan or handoff.
+        The request translated into precise terms with a one-line explanation
+        of each, what is being asked, the project's kind and stack, how the
+        project verifies itself, and the route: implement, plan or handoff.
       prompt:
         file: stages/triage.md
       to:
         - stage: handoff
           when: The request is a question, names no project, or is too unclear to act on.
         - stage: plan
-          when: The request starts a new project, or is a feature with design choices to make.
+          when: >-
+            The request starts a new project, is a feature with design choices
+            to make, or its translation added assumptions that change what gets
+            built.
         - stage: implement
           when: The request is a small, clear code change.
     plan:
       worker: plan
       inputs: The triage findings, and the person's comments when the plan comes back.
       outputs: >-
-        The plan: the approach, the stack for a new project, the files to
-        change or add, how the change will be verified, and the first slice.
+        The plan: the translated request to confirm, the approach, the stack
+        for a new project, the files to change or add, how the change will be verified, and the first slice.
       prompt:
         file: stages/plan.md
       gates:
         plan-approval:
-          prompt: Read the plan. Approve it, or say what to change.
+          prompt: Check that the translated request says what you meant, then read the plan. Approve it, or say what to change.
           outputs: "'approved' to start implementing, or 'changes' with what to change."
       to:
         - stage: plan
@@ -110,6 +114,8 @@ blueprint:
       worker: foreman
       prompt: >-
         Write the reply to the requester: the outcome, with links to any pull
-        requests and how to run or try the change. ofr posts your final message
-        where the request came from, so end with just that reply.
+        requests and how to run or try the change, and the terms from the
+        translated request with their one-line explanations, so the requester
+        learns them. ofr posts your final message where the request came
+        from, so end with just that reply.
       to: end
