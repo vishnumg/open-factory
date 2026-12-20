@@ -15,6 +15,11 @@ Include:
 - Conventions a newcomer would get wrong: naming, where logic lives, what not
   to change by hand (generated files, lockfiles), how to check a change.
 
+When the same mistake happens twice, prefer a check over another line of
+prose: a type, a lint rule, a test or a CI step that fails with a message
+naming the fix. Nothing fails when a worker skips a sentence in `CLAUDE.md`,
+so keep prose for judgment calls that no check can express.
+
 Leave out what the code or README already makes obvious, history, and anything
 secret. When a project already has an `AGENTS.md`, keep one file and point the
 other at it.
