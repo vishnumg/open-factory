@@ -6,13 +6,11 @@ description: Builds and changes software projects of any kind (web apps, CLIs, l
 
 codeForges: [github]
 
-# The projects this factory works on. Every one is deferred: a task names its
-# project at launch with `ofr run --repo OWNER/NAME`, and only that repository
-# is checked out. To add a project, add a line here and run `ofr factory add`.
-repositories:
-  - owner: vishnumg
-    name: air-strings
-    deferred: true
+# A general factory brings no repositories of its own: each task names its
+# project at launch (`ofr run --repo OWNER/NAME`, or the control centre's
+# Repositories field), and that repository is checked out for its runs. Any
+# repository GITHUB_TOKEN can reach on GitHub will do.
+repositories: []
 
 # Names only; ofrd supplies the values from its environment, then Infisical.
 secrets: [GITHUB_TOKEN]
