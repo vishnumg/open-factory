@@ -55,10 +55,11 @@ the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
 | `GITHUB_TOKEN` | Cloning the repositories, and pushing and opening pull requests from workers |
 | `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude credentials for the workers |
 | `CI_ALERTS_WEBHOOK_TOKEN` | The last path segment of the `ci-alerts` webhook URL |
-| `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN` | The Slack app (see ofr's [Slack guide](https://github.com/vishnumg/open-factory-runtime/blob/main/docs/slack.md)) |
-
 A mention of the bot in `#open-factory` starts a task that talks in the message's
-thread. Slack needs `ofrd`'s ingress listener reachable at a public URL.
+thread. The Slack app is `ofrd`'s, one for every factory, so its secrets are set
+for `ofrd`, not declared here (see ofr's
+[Slack guide](https://github.com/vishnumg/open-factory-runtime/blob/main/docs/slack.md)).
+Slack needs `ofrd`'s ingress listener reachable at a public URL.
 
 ```sh
 ofr validate .                   # check the factory against the spec

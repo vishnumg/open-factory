@@ -15,10 +15,11 @@ repositories:
     deferred: true
 
 # Names only; ofrd supplies the values from its environment, then Infisical.
-secrets: [GITHUB_TOKEN, SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN, CI_ALERTS_WEBHOOK_TOKEN]
+secrets: [GITHUB_TOKEN, CI_ALERTS_WEBHOOK_TOKEN]
 
-# Slack: a mention of the bot starts a task (automations/slack-mention), and
-# the task talks in that message's thread.
+# Slack: a mention of the bot in #open-factory starts a task
+# (automations/slack-mention), and the task talks in that message's thread.
+# The Slack app and its secrets are ofrd's, shared by every factory.
 integrations:
   - type: slack
 
