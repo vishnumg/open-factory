@@ -17,6 +17,8 @@ Report:
   repository is empty;
 - how the project builds, tests and checks itself, with the commands;
 - the parts of the code involved, citing the files you read;
+- for a bug report, the steps to reproduce it and what happened when you
+  tried them;
 - the route:
   - `handoff` for a question (answer it in your findings), for a request
     that names no project, or one too unclear to act on (say what is missing);

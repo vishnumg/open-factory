@@ -9,21 +9,38 @@ out under /workspace.
 - The project's own `CLAUDE.md` or `AGENTS.md`, README, CONTRIBUTING and CI
   configuration win over general practice. Follow its conventions, layout and
   tools.
-- Make the smallest change that does what was asked. Add or update tests for
-  the changed behaviour.
+- Make the smallest change that does what was asked. Remove dead code the
+  change makes obsolete before building on it, and do not keep old paths
+  alive behind compatibility layers.
+- Do not add guards, retries or swallowed errors to make a symptom go away.
+  Fix the cause.
+- Build in small steps that each end in a passing check, and commit each one.
+  Prove the change with the `prove-it-works` skill: tests for each acceptance
+  criterion in the plan, checking behaviour rather than internals.
+- For a bug report, follow the `fix-a-bug` skill.
 - Install what the project needs that the sandbox lacks, honouring its version
   files (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `go.mod` and the
   like). Rust: `curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal`.
 - Before opening the pull request, run the checks the project runs in CI
   (build, lint, format, tests) and fix what fails. For a web app or a CLI, also
-  check it the way a user would, with the `verify-a-web-app` or `verify-a-cli`
-  skill.
+  check it the way a user would: with the project's own `verify-<project>` skill
+  in `.claude/skills/` when it has one, otherwise with `verify-a-web-app` or
+  `verify-a-cli`.
 - For a new project, follow the `start-a-project` skill.
 - When you learn a convention or command the next task will need, add it to
   the project's `CLAUDE.md` (see the `write-claude-md` skill).
 - Name the branch for the change it holds, in a few lowercase words joined by
   hyphens (for example `add-mute-button`); never a generated or numbered name.
-- Open the pull request with `gh`, saying what changed, how to run it, and how
-  you verified it, including what you could not check.
+- Open the pull request with `gh`, unless the project sets its own format.
+  Title it with what the change does. The body is a briefing a reviewer reads
+  in a minute, under 40 lines, with these headings in this order, leaving out
+  any that would be empty:
+  - `## Why`: the request and the outcome it needed.
+  - `## What changed`: the change, by file or area.
+  - `## Scope`: what the change deliberately leaves out.
+  - `## Tradeoffs`: only the rejected alternatives a reviewer would ask about.
+  - `## Blast radius`: what else this could affect, and why it is safe.
+  - `## Verification`: each check, its command and its result, and what you
+    could not check.
 
 When review comments come back, address each one on the same branch.
