@@ -14,7 +14,7 @@ project gets a `CLAUDE.md` in its first pull request.
 
 | Path | Contents |
 | --- | --- |
-| `factory.yaml` | The projects (repositories), secrets, network policy, defaults for every worker, and the blueprint |
+| `factory.yaml` | The code forge, secrets, network policy, defaults for every worker, and the blueprint |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
 | `skills/<name>/SKILL.md` | Knowledge shared by every worker: starting a project, verifying a web app or a CLI, writing `CLAUDE.md` |
@@ -52,30 +52,20 @@ ofr validate software
 ofr factory add software
 ```
 
-### Add a project
+### Projects
 
-Every project is a deferred repository in `factory.yaml`, so only the one a task
-names is checked out. To add one, create the repository if it is new, add it,
-and reload the factory:
-
-```sh
-gh repo create vishnumg/my-project --private   # only for a new project
-```
-
-```yaml
-repositories:
-  - owner: vishnumg
-    name: my-project
-    deferred: true
-```
+The factory lists no projects. Each task names its project's repository at
+launch, and only that one is checked out. Any GitHub repository `GITHUB_TOKEN`
+can reach will do; for a new project, create the repository first:
 
 ```sh
-ofr factory add software
+gh repo create vishnumg/my-project --private
 ```
 
 ### Run work
 
-Name the project with `--repo` on every task:
+Name the project with `--repo` on every task (in the control centre, the New
+task page's Repositories field):
 
 ```sh
 # Start a new project: triage routes it to plan, and you approve the plan
