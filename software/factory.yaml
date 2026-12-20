@@ -15,26 +15,10 @@ repositories: []
 # Names only; ofrd supplies the values from its environment, then Infisical.
 secrets: [GITHUB_TOKEN]
 
-# Every run reaches only platform hosts (Anthropic, GitHub, ofrd) plus these:
-# the package registries of the languages in the runner image, Ubuntu's
-# mirrors, rustup, and the hosts Playwright downloads its browsers from.
-# A project that needs another host adds it here.
-networkPolicy:
-  allowedHosts:
-    - registry.npmjs.org
-    - pypi.org
-    - files.pythonhosted.org
-    - proxy.golang.org
-    - sum.golang.org
-    - sh.rustup.rs
-    - static.rust-lang.org
-    - crates.io
-    - index.crates.io
-    - static.crates.io
-    - archive.ubuntu.com
-    - security.ubuntu.com
-    - cdn.playwright.dev
-    - playwright.download.prss.microsoft.com
+# No networkPolicy: runs keep the runner's normal network and can reach any
+# host, so workers can browse documentation and projects can fetch models,
+# CDNs and packages from wherever they live. Add a networkPolicy here (spec
+# §5.1) only if this factory ever needs to restrict egress.
 
 # Defaults every worker inherits unless its worker.md overrides them.
 workerDefaults:
