@@ -81,24 +81,29 @@ blueprint:
     review:
       worker: review
       inputs: The pull request from implement.
-      outputs: "'approve', or 'changes' with review comments."
+      outputs: >-
+        One verdict with the commit it covers: PASS, PASS+NOTES, FAIL,
+        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it.
       prompt:
         file: stages/review.md
       gates:
+        # Only a HUMAN verdict waits for a person. PASS goes on to handoff and
+        # FAIL goes back to implement without one.
         approval:
-          when: The review approves the pull request.
-          prompt: Read the pull request and the review, and try the change if you like. Approve it, or ask for changes.
+          when: The review's verdict is HUMAN.
+          prompt: The reviewer could not settle this change alone; its reason is in the review. Read the pull request and the review, and try the change if you like. Approve it, or ask for changes.
           outputs: "'approved' to hand off, or 'changes' with what to change."
       to:
         - stage: implement
-          when: The review or the approval gate asked for changes.
+          when: The verdict is FAIL or FAIL+NOTES, or the approval gate asked for changes.
         - stage: handoff
-          when: The review and the approval gate approved the change.
+          when: The verdict is PASS or PASS+NOTES, or the approval gate approved the change.
     handoff:
       worker: foreman
       prompt: >-
         Write the reply to the requester: the outcome, with links to any pull
-        requests and how to run or try the change, and the terms from the
+        requests and how to run or try the change, the review's verdict and
+        any notes it left, and the terms from the
         translated request with their one-line explanations, so the requester
         learns them. ofr posts your final message where the request came
         from, so end with just that reply.

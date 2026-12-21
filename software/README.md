@@ -37,7 +37,7 @@ start → triage ─┬─ small, clear change ───────────
 | `triage` | `triage` | Translates the request into the precise terms a senior engineer or designer would use, each explained in one line. Works out what is asked, the project's kind and stack, and how it checks itself. Picks the route |
 | `plan` | `plan` | For new projects, larger features, and requests whose translation added assumptions: opens with the translated request for you to confirm, then the data shape, approach, stack, acceptance criteria, verification, files and first slice. Its `plan-approval` gate asks a person to approve the plan or ask for changes |
 | `implement` | `implement` | Makes the change on a branch, runs the project's checks, checks it the way a user would, and opens a pull request |
-| `review` | `review` | Tries to break the pull request and reports only the problems it can show with a command, including security. Its `approval` gate asks a person to approve the change or ask for changes, which return it to `implement` |
+| `review` | `review` | An agent that did not write the change runs it, tries to break it, and gives one verdict (see below) |
 | `handoff` | `foreman` | Reports the result to the requester, with links and how to try the change |
 
 ## Usage
@@ -77,6 +77,23 @@ ofr run --factory software --repo vishnumg/air-strings "Add a mute button"
 # Ask a question; nothing changes
 ofr run --factory software --worker triage --repo vishnumg/air-strings "How is pitch computed?"
 ```
+
+### Review verdicts
+
+The review worker's verdict decides whether a change needs you, following the
+"never block on the human, but ask when in doubt" approach of
+[pstack](https://github.com/cursor/plugins):
+
+| Verdict | Next |
+| --- | --- |
+| `PASS`, `PASS+NOTES` | Straight to `handoff`; notes go to the requester |
+| `FAIL`, `FAIL+NOTES` | Back to `implement` with the findings |
+| `HUMAN` | The `approval` gate waits for you |
+
+The reviewer answers `HUMAN` for irreversible actions (deploys, data deletion,
+history rewrites, messages to people), anything touching security, privacy,
+data, auth or billing, high-severity risk, and new or unclear cases. Merging
+stays with you either way.
 
 Answer a gate in the terminal, in the control centre, or with
 `ofr answer TASK "approved"` (or `"changes: ..."`).
