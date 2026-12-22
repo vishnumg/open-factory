@@ -73,17 +73,22 @@ blueprint:
           when: The plan-approval gate approved the plan.
     implement:
       worker: implement
-      inputs: The triage findings, the approved plan if there is one, and review comments when the change comes back.
+      inputs: >-
+        The triage findings, the approved plan if there is one, the acceptance
+        criteria this slice covers, and review comments when the change comes
+        back.
       outputs: A pull request URL, the checks that were run and their results.
       prompt:
         file: stages/implement.md
       to: review
     review:
       worker: review
-      inputs: The pull request from implement.
+      inputs: The pull request from implement, and the acceptance criteria it covers.
       outputs: >-
         One verdict with the commit it covers: PASS, PASS+NOTES, FAIL,
-        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it.
+        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it, and
+        for each acceptance criterion whether it is met, not met or could not
+        be checked, and why.
       prompt:
         file: stages/review.md
       gates:
@@ -105,6 +110,11 @@ blueprint:
         requests and how to run or try the change, the review's verdict and
         any notes it left, and the terms from the
         translated request with their one-line explanations, so the requester
-        learns them. ofr posts your final message where the request came
-        from, so end with just that reply.
+        learns them. End the reply with your criteria list under three
+        headings, leaving out any that would be empty: Done, with the pull
+        request for each item; Not checked, with the reason for each; and
+        Remaining, in the order you will build it. If anything remains, say
+        that the next slice starts once the pull request is merged. ofr posts
+        your final message where the request came from, so end with just that
+        reply.
       to: end

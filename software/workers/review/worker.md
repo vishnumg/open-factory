@@ -29,6 +29,12 @@ stage fixes.
    and follows the project's `CLAUDE.md` or `AGENTS.md`, README and existing
    code.
 
+Then go through the acceptance criteria the change covers, or what was asked
+when there is no plan, and say for each one: met, with the check that shows it;
+not met, which is a finding; or could not be checked, with the reason, such as a
+device, account or service you do not have. Never report a criterion as met
+because the pull request says so.
+
 Report only what you ran. For each finding, give the command, what it printed,
 and what the intent requires instead. Leave out style preferences and risks
 that need some future change to matter. No findings is a valid result.

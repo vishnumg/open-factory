@@ -40,6 +40,27 @@ start → triage ─┬─ small, clear change ───────────
 | `review` | `review` | An agent that did not write the change runs it, tries to break it, and gives one verdict (see below) |
 | `handoff` | `foreman` | Reports the result to the requester, with links and how to try the change |
 
+### After handoff
+
+A task you start by hand or from a Slack thread stays open after `handoff`. The
+handoff reply ends with what is **Done**, what was **Not checked** and why, and
+what **Remains** from the plan.
+
+- **You merge the pull request.** ofr tells the foreman within about a minute. The
+  foreman starts the next remaining slice by itself, from the updated default
+  branch and in a new pull request. When nothing remains, it ends the task with a
+  summary.
+- **You write a message.** The foreman answers a question itself. A correction goes
+  to `implement`, a change of plan to `plan`, and a new request to `triage`. From
+  there the work passes review and its gates like any other change.
+- **You close a pull request without merging it.** Nothing happens; write a message
+  to say what you want instead.
+
+To stop, say so in a message, or run `ofr end TASK`. The foreman has no GitHub
+token, so only the stage workers can push and open pull requests.
+
+This needs an ofr whose foreman has the `follow_pull_request` tool.
+
 ## Usage
 
 Requirements: an installed `ofr` and `ofrd`, Docker, and the `claude` binary. See

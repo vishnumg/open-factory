@@ -44,4 +44,8 @@ in the repository checked out under /workspace.
   - `## Verification`: each check, its command and its result, and what you
     could not check.
 
-When review comments come back, address each one on the same branch.
+When review comments come back, or the requester corrects a change whose pull
+request is still open, address each one on the same branch. Everything else is a
+new slice, also when you worked on this project before in this conversation:
+fetch the default branch from the remote, and start a new branch from it. Never
+add to a branch whose pull request has been merged.
