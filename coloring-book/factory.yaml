@@ -1,0 +1,41 @@
+# An Open Factory Spec 0.1 factory.
+# Spec: https://github.com/warpdotdev/open-factory-spec
+schemaVersion: "0.1"
+name: "coloring-book"
+description: Turns a theme into a short coloring book, as a PDF to print.
+
+codeForges: [github]
+
+# None of its own: each task names the repository its book goes into.
+repositories: []
+
+# Names only; the runtime supplies the values.
+secrets: [GITHUB_TOKEN]
+
+# Defaults every worker inherits unless its worker.md overrides them.
+workerDefaults:
+  harness:
+    type: claude-code
+    model: claude-opus-5-5
+  runner: general
+
+blueprint:
+  worker: foreman
+  start:
+    to: draw
+  stages:
+    draw:
+      worker: draw
+      outputs: >-
+        The URL of the pull request with the book, the path of its PDF, and one
+        line on each page.
+      prompt:
+        file: stages/draw.md
+      to: handoff
+    handoff:
+      worker: foreman
+      prompt: >-
+        Write the reply to the requester: a link to the pull request, the path
+        of the PDF in it, and what is on each page. If there is no book, say
+        why. End with just that reply.
+      to: end
