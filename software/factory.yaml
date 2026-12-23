@@ -13,7 +13,7 @@ codeForges: [github]
 # The one listed here is the factory's own. It is deferred, so only the improve
 # worker, which requires it, gets a checkout.
 repositories:
-  - {owner: vishnumg, name: open-factory, deferred: true}
+  - {owner: vishnumg, name: open-industries, deferred: true}
 
 # Names only; ofrd supplies the values from its environment, then Infisical.
 secrets: [GITHUB_TOKEN]

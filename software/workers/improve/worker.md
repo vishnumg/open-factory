@@ -3,7 +3,7 @@ description: Improves the factory itself once a week, and keeps only what test t
 workerRole: custom
 # The only repository this factory names: its own.
 requiredRepos:
-  - {owner: vishnumg, name: open-factory}
+  - {owner: vishnumg, name: open-industries}
 # Extension fields: a runtime that knows them gives this worker the factory's
 # past tasks, and the command that compares two versions of the factory.
 x-past-tasks: true
