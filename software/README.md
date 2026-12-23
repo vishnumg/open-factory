@@ -110,7 +110,7 @@ Requirements: Linux, Docker, and the native version of Claude Code
 (`claude install`).
 
 1. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add
-   `vishnumg/open-factory/software` from GitHub. Each task then uses the newest
+   `vishnumg/open-industries/software` from GitHub. Each task then uses the newest
    version.
 2. Give it a `GITHUB_TOKEN` that can write contents and pull requests in your
    projects, and a token from `claude setup-token` or an Anthropic API key.

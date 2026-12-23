@@ -11,7 +11,7 @@ repositories:
   - owner: vishnumg
     name: open-factory-runtime
   - owner: vishnumg
-    name: open-factory
+    name: open-industries
     deferred: true
 
 # Names only; ofrd supplies the values from its environment, then Infisical.

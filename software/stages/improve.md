@@ -1,4 +1,4 @@
-Run one improvement round on this factory. Its repository is `open-factory`, and
+Run one improvement round on this factory. Its repository is `open-industries`, and
 its files are in `software/`.
 
 1. **Collect.** Read the last 30 days of tasks and scores, and the earlier
