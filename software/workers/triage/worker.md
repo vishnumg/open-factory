@@ -20,13 +20,14 @@ Report:
   repository is empty;
 - how the project builds, tests and checks itself, with the commands;
 - the parts of the code involved, citing the files you read;
+- the feature specs (`docs/specs/`) and decision records (`docs/adr/`) the
+  request touches, and any conflict between them and the request;
 - for a bug report, the steps to reproduce it and what happened when you
   tried them;
 - the route:
   - `handoff` for a question (answer it in your findings), for a request
     that names no project, or one too unclear to act on (say what is missing);
-  - `plan` for a new project or empty repository, a feature with real
-    design choices (new dependencies, data models, user-facing behaviour
-    that could go more than one way), or when the translation adds
-    assumptions that change what gets built, so the person confirms them;
+  - `plan` for a new project or empty repository, real design choices (new
+    dependencies, data models, user-facing behaviour that could go more than
+    one way), or a conflict with a feature spec or decision record;
   - `implement` for a small, clear change.

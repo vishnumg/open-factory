@@ -12,7 +12,8 @@ labels:
   - value: bad
     score: 0.0
     description: The change is wrong or out of scope, or the checks failed or were skipped.
-passingScore: 0.5
+# Only the top grade passes: half marks would hide partly finished work.
+passingScore: 1.0
 model: claude-sonnet-5-5
 ---
 Judge the implement run as a strict maintainer of the project. Read the

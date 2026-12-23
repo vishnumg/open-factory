@@ -1,6 +1,6 @@
 ---
 name: translate-intent
-description: Restate a person's request in the precise terms a senior engineer or designer would use, explaining each term in one line, so they can confirm it before anything is built. Use at triage, and when a plan or pull request describes what was asked.
+description: Restate a person's request in the precise terms a senior engineer or designer would use, explaining each term in one line, so they learn it and can correct it. Use at triage, and when a plan or pull request describes what was asked.
 ---
 # Translate intent
 
@@ -8,8 +8,8 @@ People describe what they want in their own words: "the button feels slow",
 "make the map nicer", "it should not break when the wifi drops". A senior
 engineer or designer hears the same request in precise terms: optimistic UI,
 perceived latency, graceful degradation. Precise terms lead to precise work.
-Translate the request into those terms, explain each one so the person learns
-it, and let them confirm the translation before it is built.
+Translate the request into those terms, and explain each one so the person
+learns it and can correct it.
 
 ## How to translate
 
@@ -41,7 +41,7 @@ it, and let them confirm the translation before it is built.
 **Terms**
 - <Term>: <one plain line, tied to this request>
 
-**Assumptions to confirm**
+**Assumptions**
 - <each thing you added that they did not say>
 ```
 
