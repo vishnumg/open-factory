@@ -7,6 +7,7 @@ own workers, stages and rules, written in the
 | Factory | What it makes |
 | --- | --- |
 | [`software`](software/) | Software projects of any kind, from requests to merged pull requests. It also improves itself |
+| [`coloring-book`](coloring-book/) | A short coloring book from a theme, as a PDF to print. A first, simple version |
 | [`ofr-dev`](ofr-dev/) | Changes to [Open Factory Runtime](https://github.com/vishnumg/open-factory-runtime) (`ofr`), from requests to reviewed pull requests |
 
 Each factory's README says how it works and how to run it.
