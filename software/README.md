@@ -19,7 +19,7 @@ project gets a `CLAUDE.md` in its first pull request.
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
 | `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md`, feature specs and decision records |
-| `automations/weekly-improvement/` | Starts an improvement round every Monday. Off for now, see [Improvement rounds](#improvement-rounds) |
+| `automations/weekly-improvement/` | Starts an improvement round every Monday, see [Improvement rounds](#improvement-rounds) |
 | `runners/general.yaml` | The sandbox: the Dev Containers universal image (Node.js, Python, Go, Java, .NET, Ruby, PHP, C++, git, `gh`) |
 | `scorers/<name>/scorer.md` | Judges of whole tasks and of implement runs |
 
@@ -79,10 +79,13 @@ only when it meets the rule in `workers/review/worker.md`, and sends anything th
 touches the tests, the scorers, review, merging, the gates, secrets or the improve
 worker to you.
 
-The automation has `enabled: false`, because a round needs two things from the
-runtime that the specification does not define: read-only access to the
-factory's past tasks, and a comparison of two factory versions. A round without
-them ends at once and says so.
+A round needs two things that the specification does not define: read access to
+the factory's past tasks, and a comparison of two factory versions. The `improve`
+and `review` workers ask for them with the extension fields `x-past-tasks` and
+`x-comparisons`. A round in a runtime without them ends at once and says so.
+
+Test tasks are Open Factory Spec benchmark suites in two private repositories,
+one visible and one hidden. `GITHUB_TOKEN` must reach neither.
 
 ## Runtimes
 
@@ -94,7 +97,7 @@ runtime can carry out:
 | Loads and validates | Yes | Yes |
 | Runs Claude Code workers in containers, with secrets | Yes. SuperQode 2.50.1 without SuperQode Web refuses: its own workers have no shell, network or secrets | Yes |
 | A message after `handoff` | Starts a new task | Goes to the stage it concerns |
-| Past tasks and comparison, for rounds | Not yet | Not yet |
+| Past tasks and comparison, for rounds | Yes | Not yet |
 
 ```sh
 python -m superqode.ofs validate software
@@ -106,14 +109,19 @@ ofr validate software
 Requirements: Linux, Docker, and the native version of Claude Code
 (`claude install`).
 
-1. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add this
-   folder.
+1. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add
+   `vishnumg/open-factory/software` from GitHub. Each task then uses the newest
+   version.
 2. Give it a `GITHUB_TOKEN` that can write contents and pull requests in your
    projects, and a token from `claude setup-token` or an Anthropic API key.
 3. Name a repository, say what you want, and start the task. Gates are answered
    on the same page.
 
 For a new project, create the repository on GitHub first.
+
+For improvement rounds, choose the folders with the visible and hidden test tasks
+and a spending limit there. **Start now** runs a round. The Monday schedule has a
+switch, which is off until you turn it on.
 
 ## Usage with ofr
 

@@ -1,8 +1,8 @@
 ---
 displayName: Weekly improvement round
-# Off until the runtime offers this factory's history and a comparison of two
-# factory versions. Without them every round would end at its first step.
-enabled: false
+# A round needs a runtime with this factory's history and a comparison of two
+# factory versions. In SuperQode Web the schedule also has a switch of its own.
+enabled: true
 stage: improve
 triggers:
   - provider: schedule

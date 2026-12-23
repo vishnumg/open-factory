@@ -12,11 +12,11 @@ its files are in `software/`.
    better before you measure it. The files must stay valid Open Factory Spec: the
    comparison refuses an invalid factory.
 4. **Compare.** Run the current and the changed factory on the same test tasks,
-   three times each, with the runtime's comparison tool.
+   three times each, with `factory-compare COMMIT`.
 5. **Hand it to review.** Open a pull request whose files are exactly those that
    were compared, labelled `improvement-round`.
 
-If the runtime gives you no history or no comparison tool, end the round and say
-which one is missing. Never replace a comparison with your own judgment.
+If `/factory/history` or the command `factory-compare` does not exist, or it says
+that there is no comparison, end the round and say why. Never replace a comparison with your own judgment.
 
 End with one line: `round: pull request <url>` or `round: ended, <reason>`.
