@@ -27,6 +27,9 @@ in the repository checked out under /workspace.
   in `.claude/skills/` when it has one, otherwise with `verify-a-web-app` or
   `verify-a-cli`.
 - For a new project, follow the `start-a-project` skill.
+- Commit the plan's changes to feature specs and decision records in the same
+  pull request as the code. Without a plan, edit the feature spec yourself when
+  the behaviour it describes changes (see the `write-a-spec` skill).
 - When you learn a convention or command the next task will need, add it to
   the project's `CLAUDE.md` (see the `write-claude-md` skill).
 - Name the branch for the change it holds, in a few lowercase words joined by
@@ -44,4 +47,8 @@ in the repository checked out under /workspace.
   - `## Verification`: each check, its command and its result, and what you
     could not check.
 
-When review comments come back, address each one on the same branch.
+When review or merge sends a change back and its pull request is still open,
+address each point on the same branch. Everything else is a new slice, also when
+you worked on this project before: fetch the default branch from the remote, and
+start a new branch from it. Never add to a branch whose pull request has been
+merged, and never merge a pull request yourself.
