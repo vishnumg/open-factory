@@ -89,17 +89,31 @@ them ends at once and says so.
 The files follow the Open Factory Spec 0.1. What differs is how much of it each
 runtime can carry out:
 
-| | [ofr](https://github.com/vishnumg/open-factory-runtime) | [SuperQode](https://github.com/SuperagenticAI/superqode) 2.50.1 |
+| | [SuperQode](https://github.com/SuperagenticAI/superqode) with SuperQode Web | [ofr](https://github.com/vishnumg/open-factory-runtime) |
 | --- | --- | --- |
 | Loads and validates | Yes | Yes |
-| Runs Claude Code workers in containers, with secrets | Yes | Not by itself: `superqode.ofs plan` lists the adapters it lacks |
-| A message after `handoff` | Goes to the stage it concerns | Starts a new task |
+| Runs Claude Code workers in containers, with secrets | Yes. SuperQode 2.50.1 without SuperQode Web refuses: its own workers have no shell, network or secrets | Yes |
+| A message after `handoff` | Starts a new task | Goes to the stage it concerns |
 | Past tasks and comparison, for rounds | Not yet | Not yet |
 
 ```sh
-ofr validate software
 python -m superqode.ofs validate software
+ofr validate software
 ```
+
+## Usage with SuperQode Web
+
+Requirements: Linux, Docker, and the native version of Claude Code
+(`claude install`).
+
+1. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add this
+   folder.
+2. Give it a `GITHUB_TOKEN` that can write contents and pull requests in your
+   projects, and a token from `claude setup-token` or an Anthropic API key.
+3. Name a repository, say what you want, and start the task. Gates are answered
+   on the same page.
+
+For a new project, create the repository on GitHub first.
 
 ## Usage with ofr
 
