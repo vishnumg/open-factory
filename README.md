@@ -1,82 +1,54 @@
-# ofr-dev
+# Open Industries
 
-`ofr-dev` is the [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
-0.1 factory that develops
-[Open Factory Runtime](https://github.com/vishnumg/open-factory-runtime) (`ofr`).
-It takes requests through to reviewed pull requests, and runs on ofr itself, which
-makes ofr its own first user. It was created with `ofr init`.
+Factories that turn a request into finished work. Each one is a folder with its
+own workers, stages and rules, written in the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
 
-This repository also holds [`software`](software/), a general factory for
-projects of any kind.
+| Factory | What it makes |
+| --- | --- |
+| [`software`](software/) | Software projects of any kind, from requests to merged pull requests. It also improves itself |
+| [`coloring-book`](coloring-book/) | A coloring book from a theme, as a PDF to print. It also improves itself |
+| [`ofr-dev`](ofr-dev/) | Changes to [Open Factory Runtime](https://github.com/vishnumg/open-factory-runtime) (`ofr`), from requests to reviewed pull requests |
 
-## Structure
+Every factory improves itself: once a week it can look at how its own work went, change
+one thing, and keep the change only if test tasks show that it is better. `ofr-dev` came
+before this rule and does not follow it yet.
+
+Each factory's README says how it works and how to run it.
+
+## Adding a factory
+
+Give it a folder of its own at the top of this repository:
 
 | Path | Contents |
 | --- | --- |
-| `factory.yaml` | Repositories, secrets, the Slack integration, defaults for every worker, and the blueprint |
-| `automations/slack-mention/automation.md` | Starts a task when someone mentions the bot in `#open-factory` |
-| `automations/ci-alert/automation.md` | Triages a CI failure posted to the `ci-alerts` webhook |
-| `automations/nightly-health/automation.md` | Every day at 03:30 UTC, reports stale pull requests and new TODOs |
-| `webhooks/ci-alerts.yaml` | The CI webhook, authenticated by a token in its URL (`CI_ALERTS_WEBHOOK_TOKEN`) |
-| `scorers/<name>/scorer.md` | Judges of implement runs, triage stages and whole tasks |
-| `benchmarks/triage-smoke/` | Questions about ofr with known answers, to compare triage models |
+| `factory.yaml` | Name, repositories, secrets, defaults for every worker, and the blueprint |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
-| `runners/rust.yaml` | The sandbox workers run in: Debian with stable Rust, git and `gh` |
+| `README.md` | What it makes, how work moves through it, and how to run it |
 
-## Workflow
+It also needs these for its improvement rounds. Copy them from
+[`coloring-book`](coloring-book/), the smallest factory, and put the new factory's name
+and folder in them:
 
-The foreman drives the blueprint:
-
-```text
-start → triage → implement → review → handoff → end
-           │          ▲           │
-           │          └─ changes ─┘
-           └──── question or unclear ────► handoff
-```
-
-| Stage | Worker | Purpose |
-| --- | --- | --- |
-| `triage` | `triage` | Determines what is being asked, which repositories are involved, and whether it is a code change. Questions and unclear requests go straight to `handoff` |
-| `implement` | `implement` | Makes the change on a branch and opens a pull request |
-| `review` | `review` | Reviews the pull request. Its `approval` gate asks a person to approve the change or ask for changes, which return it to `implement` |
-| `handoff` | `foreman` | Reports the result where the request came from, with links to any pull requests |
-
-## Usage
-
-Requirements: an installed `ofr` and `ofrd`, Docker, and the `claude` binary. See
-the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
-
-`ofrd` reads secret values from its own environment, then from Infisical when
-`ofrd.toml` has `[secrets.infisical]`. It needs these:
-
-| Secret | Purpose |
+| Path | Contents |
 | --- | --- |
-| `GITHUB_TOKEN` | Cloning the repositories, and pushing and opening pull requests from workers |
-| `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude credentials for the workers |
-| `CI_ALERTS_WEBHOOK_TOKEN` | The last path segment of the `ci-alerts` webhook URL |
-A mention of the bot in `#open-factory` starts a task that talks in the message's
-thread. The Slack app is `ofrd`'s, one for every factory, so its secrets are set
-for `ofrd`, not declared here (see ofr's
-[Slack guide](https://github.com/vishnumg/open-factory-runtime/blob/main/docs/slack.md)).
-Slack needs `ofrd`'s ingress listener reachable at a public URL.
+| `automations/weekly-improvement/automation.md` | When a round starts |
+| `stages/improve.md` and `workers/improve/worker.md` | How a round works, what it may read, and what it may change |
+| `workers/review/worker.md` | Someone other than the maker who judges the work itself, and "The rule for a better factory" |
+| `scorers/task-outcome/scorer.md` | A judge who grades every finished task, so that a round sees which ones fell short |
+| In `factory.yaml` | The `improve` stage, which leads to the review, and this repository as a deferred one |
+
+Judge the product and not what the maker says about it: open the page, run the program.
+Without that, a round has nothing to measure. Then write test tasks for it, in places
+apart from this public repository.
+
+`skills/` and `runners/` are optional. A factory uses only the files in its own folder,
+so one factory can change without affecting the others. Add it to the table above, and check every factory with:
 
 ```sh
-ofr validate .                   # check the factory against the spec
-ofr config . implement           # show the settings the implement worker runs with
-ofr run "Add a --version flag"   # run a request through the blueprint
-ofr run --worker triage "What does ofr still need for §5.4 automations?"
+pip install superqode==2.50.1
+python check.py
 ```
 
-Every run reaches only GitHub, Anthropic and ofrd, plus the Debian and Rust
-hosts in `factory.yaml`'s `networkPolicy`. A blocked host shows up in the task's
-activity as `egress blocked`.
-
-```sh
-ofr automation fire ci-alert --payload failure.json   # fire the CI automation by hand
-ofr benchmark run triage-smoke                          # compare triage on opus and haiku
-ofr scores --failing                                    # verdicts below a scorer's passing score
-```
-
-When a task reaches the review gate, answer it in the terminal or with
-`ofr answer TASK "approved"`.
+The same check runs on every pull request.

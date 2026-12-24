@@ -2,8 +2,9 @@
 
 `software` is a general [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
 0.1 factory. It builds and changes software projects of any kind (web apps,
-CLIs, libraries, services), from requests to reviewed pull requests, and runs
-on [ofr](https://github.com/vishnumg/open-factory-runtime).
+CLIs, libraries, services), from requests to merged pull requests, and improves
+itself. It uses nothing outside the specification, so any runtime that supports
+the specification can load it (see [Runtimes](#runtimes)).
 
 The factory knows how to build software in general. What is particular to one
 project lives in that project's repository: its `CLAUDE.md` (or `AGENTS.md`),
@@ -17,7 +18,8 @@ project gets a `CLAUDE.md` in its first pull request.
 | `factory.yaml` | The code forge, secrets, network policy, defaults for every worker, and the blueprint |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
-| `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md` |
+| `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md`, feature specs and decision records |
+| `automations/weekly-improvement/` | Starts an improvement round every Monday, see [Improvement rounds](#improvement-rounds) |
 | `runners/general.yaml` | The sandbox: the Dev Containers universal image (Node.js, Python, Go, Java, .NET, Ruby, PHP, C++, git, `gh`) |
 | `scorers/<name>/scorer.md` | Judges of whole tasks and of implement runs |
 
@@ -26,42 +28,102 @@ project gets a `CLAUDE.md` in its first pull request.
 The foreman drives the blueprint:
 
 ```text
-start → triage ─┬─ small, clear change ─────────────────► implement → review → handoff → end
-                ├─ new project or larger feature → plan ─┘     ▲          │
-                │                         (plan-approval gate)  └─ changes ┘
-                └─ question or unclear ──────────────────────────────────────► handoff
+start → triage ─┬─ small, clear change ──────► implement → review → merge → handoff → end
+                ├─ new project, design choices     ▲          │       │
+                │       └──► plan ─────────────────┤          │       │
+                │                                  ├─ FAIL ───┘       │
+                │                                  └─ next slice, or ─┘
+                │                                     a broken merge
+                └─ question or unclear ─────────────────────────────► handoff
+
+every Monday → improve ─┬─ pull request ► review → merge → handoff → end
+                        └─ nothing to improve ───────────► handoff
 ```
 
 | Stage | Worker | Purpose |
 | --- | --- | --- |
-| `triage` | `triage` | Translates the request into the precise terms a senior engineer or designer would use, each explained in one line. Works out what is asked, the project's kind and stack, and how it checks itself. Picks the route |
-| `plan` | `plan` | For new projects, larger features, and requests whose translation added assumptions: opens with the translated request for you to confirm, then the data shape, approach, stack, acceptance criteria, verification, files and first slice. Its `plan-approval` gate asks a person to approve the plan or ask for changes |
-| `implement` | `implement` | Makes the change on a branch, runs the project's checks, checks it the way a user would, and opens a pull request |
-| `review` | `review` | An agent that did not write the change runs it, tries to break it, and gives one verdict (see below) |
-| `handoff` | `foreman` | Reports the result to the requester, with links and how to try the change |
+| `triage` | `triage` | Translates the request into precise terms, finds the project's stack, checks, feature specs and decision records, and picks the route |
+| `plan` | `plan` | For new projects and real design choices: the approach, acceptance criteria, verification, changes to specs and records, and the slices |
+| `implement` | `implement` | Builds one slice as a pull request, with tests and the results of the checks |
+| `review` | `review` | Runs the change, tries to break it, and gives one verdict on one exact commit |
+| `merge` | `review` | Merges that commit, checks the default branch, and reverts the merge if it broke something |
+| `handoff` | `foreman` | Reports what was merged, how to try it and what was not checked |
+| `improve` | `improve` | Changes one thing about this factory and measures whether it got better |
 
-### After handoff
+### When it asks you
 
-A task you start by hand or from a Slack thread stays open after `handoff`. The
-handoff reply ends with what is **Done**, what was **Not checked** and why, and
-what **Remains** from the plan.
+Two gates wait for a person, and only then:
 
-- **You merge the pull request.** ofr tells the foreman within about a minute. The
-  foreman starts the next remaining slice by itself, from the updated default
-  branch and in a new pull request. When nothing remains, it ends the task with a
-  summary.
-- **You write a message.** The foreman answers a question itself. A correction goes
-  to `implement`, a change of plan to `plan`, and a new request to `triage`. From
-  there the work passes review and its gates like any other change.
-- **You close a pull request without merging it.** Nothing happens; write a message
-  to say what you want instead.
+- **`plan-approval`** opens for a new project, a product choice only you can
+  make, or a plan that replaces an earlier decision record.
+- **`approval`** opens when review answers `HUMAN`: a revert would not undo the
+  change, it is sensitive, something decisive could not be checked, it changes
+  something you decided, it was sent back three times, or it changes how the
+  factory is measured or overseen. Approving also merges it.
 
-To stop, say so in a message, or run `ofr end TASK`. The foreman has no GitHub
-token, so only the stage workers can push and open pull requests.
+| Verdict | Next |
+| --- | --- |
+| `PASS`, `PASS+NOTES` | `merge`, without a person; notes go in the reply |
+| `FAIL`, `FAIL+NOTES` | Back to `implement` with the findings |
+| `HUMAN` | The `approval` gate waits for you |
 
-This needs an ofr whose foreman has the `follow_pull_request` tool.
+> **It merges without you.** The limits are in the workers' instructions, and
+> every stage worker holds `GITHUB_TOKEN`. Branch protection on GitHub is the only
+> hard stop, so set it on projects where that matters.
 
-## Usage
+### Improvement rounds
+
+A round reads the factory's past tasks, changes one thing, and compares the
+current and the changed factory on the same test tasks. Review adopts a change
+only when it meets the rule in `workers/review/worker.md`, and sends anything that
+touches the tests, the scorers, review, merging, the gates, secrets or the improve
+worker to you.
+
+A round needs two things that the specification does not define: read access to
+the factory's past tasks, and a comparison of two factory versions. The `improve`
+and `review` workers ask for them with the extension fields `x-past-tasks` and
+`x-comparisons`. A round in a runtime without them ends at once and says so.
+
+Test tasks are Open Factory Spec benchmark suites in two private repositories,
+one visible and one hidden. `GITHUB_TOKEN` must reach neither.
+
+## Runtimes
+
+The files follow the Open Factory Spec 0.1. What differs is how much of it each
+runtime can carry out:
+
+| | [SuperQode](https://github.com/SuperagenticAI/superqode) with SuperQode Web | [ofr](https://github.com/vishnumg/open-factory-runtime) |
+| --- | --- | --- |
+| Loads and validates | Yes | Yes |
+| Runs Claude Code workers in containers, with secrets | Yes. SuperQode 2.50.1 without SuperQode Web refuses: its own workers have no shell, network or secrets | Yes |
+| A message after `handoff` | Starts a new task | Goes to the stage it concerns |
+| Past tasks and comparison, for rounds | Yes | Not yet |
+
+```sh
+python -m superqode.ofs validate software
+ofr validate software
+```
+
+## Usage with SuperQode Web
+
+Requirements: Linux, Docker, and the native version of Claude Code
+(`claude install`).
+
+1. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add
+   `vishnumg/open-industries/software` from GitHub. Each task then uses the newest
+   version.
+2. Give it a `GITHUB_TOKEN` that can write contents and pull requests in your
+   projects, and a token from `claude setup-token` or an Anthropic API key.
+3. Name a repository, say what you want, and start the task. Gates are answered
+   on the same page.
+
+For a new project, create the repository on GitHub first.
+
+For improvement rounds, choose the folders with the visible and hidden test tasks
+and a spending limit there. **Start now** runs a round. The Monday schedule has a
+switch, which is off until you turn it on.
+
+## Usage with ofr
 
 Requirements: an installed `ofr` and `ofrd`, Docker, and the `claude` binary. See
 the [ofr README](https://github.com/vishnumg/open-factory-runtime#requirements).
@@ -75,7 +137,8 @@ ofr factory add software
 
 ### Projects
 
-The factory lists no projects. Each task names its project's repository at
+The factory lists no projects, only its own repository for improvement rounds.
+Each task names its project's repository at
 launch, and only that one is checked out. Any GitHub repository `GITHUB_TOKEN`
 can reach will do; for a new project, create the repository first:
 
@@ -99,22 +162,7 @@ ofr run --factory software --repo vishnumg/air-strings "Add a mute button"
 ofr run --factory software --worker triage --repo vishnumg/air-strings "How is pitch computed?"
 ```
 
-### Review verdicts
-
-The review worker's verdict decides whether a change needs you, following the
-"never block on the human, but ask when in doubt" approach of
-[pstack](https://github.com/cursor/plugins):
-
-| Verdict | Next |
-| --- | --- |
-| `PASS`, `PASS+NOTES` | Straight to `handoff`; notes go to the requester |
-| `FAIL`, `FAIL+NOTES` | Back to `implement` with the findings |
-| `HUMAN` | The `approval` gate waits for you |
-
-The reviewer answers `HUMAN` for irreversible actions (deploys, data deletion,
-history rewrites, messages to people), anything touching security, privacy,
-data, auth or billing, high-severity risk, and new or unclear cases. Merging
-stays with you either way.
+### Answer a gate
 
 Answer a gate in the terminal, in the control centre, or with
 `ofr answer TASK "approved"` (or `"changes: ..."`).

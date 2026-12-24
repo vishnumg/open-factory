@@ -18,6 +18,8 @@ everything the next task needs to keep working on it.
 - A verification skill for the project, for a web app, CLI or service (see
   below).
 - A lockfile, so installs are reproducible.
+- The first feature spec (see the `write-a-spec` skill).
+- A decision record of the stack (see the `record-a-decision` skill).
 
 ## The project's verification skill
 

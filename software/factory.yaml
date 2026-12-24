@@ -2,15 +2,18 @@
 # Spec: https://github.com/warpdotdev/open-factory-spec
 schemaVersion: "0.1"
 name: "software"
-description: Builds and changes software projects of any kind (web apps, CLIs, libraries), from requests to reviewed pull requests.
+description: Builds and changes software projects of any kind (web apps, CLIs, libraries), from requests to merged pull requests, and improves itself.
 
 codeForges: [github]
 
-# A general factory brings no repositories of its own: each task names its
+# A general factory brings no projects of its own: each task names its
 # project at launch (`ofr run --repo OWNER/NAME`, or the control centre's
 # Repositories field), and that repository is checked out for its runs. Any
 # repository GITHUB_TOKEN can reach on GitHub will do.
-repositories: []
+# The one listed here is the factory's own. It is deferred, so only the improve
+# worker, which requires it, gets a checkout.
+repositories:
+  - {owner: vishnumg, name: open-industries, deferred: true}
 
 # Names only; ofrd supplies the values from its environment, then Infisical.
 secrets: [GITHUB_TOKEN]
@@ -30,7 +33,8 @@ workerDefaults:
 
 # How work moves through the factory. The foreman drives it and hands each
 # stage to the worker named on it. Edges are chosen by their `when` conditions,
-# in order.
+# in order. Everything a later stage needs is in the stages' outputs, so the
+# blueprint means the same in every runtime.
 blueprint:
   worker: foreman
   start:
@@ -41,7 +45,8 @@ blueprint:
       outputs: >-
         The request translated into precise terms with a one-line explanation
         of each, what is being asked, the project's kind and stack, how the
-        project verifies itself, and the route: implement, plan or handoff.
+        project verifies itself, the feature specs and decision records it
+        touches with any conflict, and the route: implement, plan or handoff.
       prompt:
         file: stages/triage.md
       to:
@@ -49,72 +54,119 @@ blueprint:
           when: The request is a question, names no project, or is too unclear to act on.
         - stage: plan
           when: >-
-            The request starts a new project, is a feature with design choices
-            to make, or its translation added assumptions that change what gets
-            built.
+            The request starts a new project, has real design choices to make,
+            or conflicts with a feature spec or decision record.
         - stage: implement
           when: The request is a small, clear code change.
     plan:
       worker: plan
-      inputs: The triage findings, and the person's comments when the plan comes back.
+      inputs: The triage findings, and the owner's comments when the plan comes back.
       outputs: >-
-        The plan: the translated request to confirm, the approach, the stack
-        for a new project, the files to change or add, how the change will be verified, and the first slice.
+        The plan: the translated request, the approach, the stack for a new
+        project, the acceptance criteria, how the change will be verified, the
+        files to change or add, the drafted changes to feature specs and
+        decision records, and the slices in order. Its last line says whether
+        the owner's approval is needed, and why.
       prompt:
         file: stages/plan.md
       gates:
         plan-approval:
+          when: >-
+            The plan starts a new project, needs a product choice only the
+            owner can make, or replaces an earlier decision record.
           prompt: Check that the translated request says what you meant, then read the plan. Approve it, or say what to change.
           outputs: "'approved' to start implementing, or 'changes' with what to change."
       to:
         - stage: plan
-          when: The plan-approval gate asked for changes.
+          when: The plan-approval gate asked for changes to this plan.
         - stage: implement
-          when: The plan-approval gate approved the plan.
+          when: The plan-approval gate approved the plan, or did not open.
     implement:
       worker: implement
       inputs: >-
-        The triage findings, the approved plan if there is one, the acceptance
-        criteria this slice covers, and review comments when the change comes
-        back.
-      outputs: A pull request URL, the checks that were run and their results.
+        The triage findings, the plan if there is one, the acceptance criteria
+        this slice covers, and what review or merge found when the change comes
+        back. After a merge, the slices that remain.
+      outputs: >-
+        The pull request's URL and head commit, the acceptance criteria it
+        covers, the checks that were run and their results.
       prompt:
         file: stages/implement.md
       to: review
     review:
       worker: review
-      inputs: The pull request from implement, and the acceptance criteria it covers.
+      inputs: >-
+        The pull request from implement and the acceptance criteria it covers,
+        or the pull request of an improvement round.
       outputs: >-
-        One verdict with the commit it covers: PASS, PASS+NOTES, FAIL,
-        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it, and
-        for each acceptance criterion whether it is met, not met or could not
-        be checked, and why.
+        One verdict with the full commit SHA it covers: PASS, PASS+NOTES, FAIL,
+        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it; for
+        each acceptance criterion whether it is met, not met or could not be
+        checked, and why; and whether the pull request is from an improvement
+        round.
       prompt:
         file: stages/review.md
       gates:
-        # Only a HUMAN verdict waits for a person. PASS goes on to handoff and
-        # FAIL goes back to implement without one.
+        # Only a HUMAN verdict waits for a person.
         approval:
           when: The review's verdict is HUMAN.
-          prompt: The reviewer could not settle this change alone; its reason is in the review. Read the pull request and the review, and try the change if you like. Approve it, or ask for changes.
-          outputs: "'approved' to hand off, or 'changes' with what to change."
+          prompt: The review explains why this change needs you, and ends with one question. Approving also merges it. Approve it, or say what to change.
+          outputs: "'approved' to merge, or 'changes' with what to change."
       to:
+        - stage: handoff
+          when: >-
+            The pull request is from an improvement round, and the verdict is
+            FAIL or FAIL+NOTES or the approval gate asked for changes.
         - stage: implement
           when: The verdict is FAIL or FAIL+NOTES, or the approval gate asked for changes.
-        - stage: handoff
+        - stage: merge
           when: The verdict is PASS or PASS+NOTES, or the approval gate approved the change.
+    merge:
+      worker: review
+      inputs: >-
+        The pull request, the commit the verdict covers, the plan's slices, and
+        the criteria list from the last merge when there was one.
+      outputs: >-
+        What was merged and the state of the default branch, or why nothing was
+        merged; the criteria list, with what is done, not checked and
+        remaining; and one last line with the result.
+      prompt:
+        file: stages/merge.md
+      to:
+        - stage: review
+          when: Nothing was merged, because the pull request has a newer commit than the reviewed one.
+        - stage: implement
+          when: >-
+            The merge was reverted, or nothing was merged because a check
+            failed or the branch conflicts.
+        - stage: implement
+          when: The change was merged and a slice of the plan remains.
+        - stage: handoff
+          when: The change was merged and nothing remains, or GitHub waits for a person to merge it.
     handoff:
       worker: foreman
       prompt: >-
-        Write the reply to the requester: the outcome, with links to any pull
-        requests and how to run or try the change, the review's verdict and
-        any notes it left, and the terms from the
-        translated request with their one-line explanations, so the requester
-        learns them. End the reply with your criteria list under three
-        headings, leaving out any that would be empty: Done, with the pull
-        request for each item; Not checked, with the reason for each; and
-        Remaining, in the order you will build it. If anything remains, say
-        that the next slice starts once the pull request is merged. ofr posts
-        your final message where the request came from, so end with just that
-        reply.
+        Write the reply to the requester. Start with the outcome in one plain
+        sentence, then say what was merged, with links to the pull requests,
+        and how to run or try it. Add the review's notes, and the terms from
+        the translated request with their one-line explanations, so the
+        requester learns them. For a question, the reply is the answer. End with
+        the criteria list under three headings, leaving out any that would be
+        empty: Done, Not checked (with the reason for each) and Remaining. For an
+        improvement round, say in a few lines what was tried, how it compared
+        and whether it was adopted. The runtime delivers your final message to
+        the person who asked, so end with just that reply.
       to: end
+    # Entered only by automations/weekly-improvement.
+    improve:
+      worker: improve
+      outputs: >-
+        The URL of a pull request with one tested change to the factory and its
+        comparison, or the reason the round ended without one.
+      prompt:
+        file: stages/improve.md
+      to:
+        - stage: review
+          when: The round opened a pull request.
+        - stage: handoff
+          when: The round ended without a pull request.
