@@ -11,14 +11,20 @@ improve → review → handoff
 
 | Stage | Worker | Purpose |
 | --- | --- | --- |
-| `draw` | `draw` | Draws the pages, builds the PDF and opens a pull request |
+| `draw` | `draw` | Gets the pictures from an image model, builds the PDF and opens a pull request |
 | `review` | `review` | Checks every part of the request, looks at every page, and sends the book back at most twice |
 | `handoff` | `foreman` | Replies with the link and what is still missing, if anything |
 | `improve` | `improve` | Once a week, tries one change to this factory and measures it |
 
 The request decides what the book is. Where it says nothing, a book has 5 pages in A4
-portrait, with black outlines on white. The pull request holds `<theme>/book.pdf` and an
-SVG file for each page. A person merges it.
+portrait, with black outlines on white. The pull request holds `<theme>/book.pdf`, the
+picture of each page and `book.json`, which says how they become pages. A person merges it.
+
+The pictures come from
+[Recraft V4.1 Flash V2](https://openrouter.ai/recraft/recraft-v4.1-flash-v2) through
+OpenRouter, at $0.007 each in December 2026. They are about 1,000 pixels wide, so a
+[script](workers/draw/skills/make-pages/) traces their outlines to print sharp. It also sets
+the exact page size, and colors one half of a page when that is asked for.
 
 ## Usage with SuperQode Web
 
@@ -26,7 +32,8 @@ SVG file for each page. A person merges it.
 2. Open **Factory Studio > All Studio Tools > Open Factory Spec** and add
    `vishnumg/open-industries/coloring-book` from GitHub.
 3. Give it a `GITHUB_TOKEN` that can write contents and pull requests in that
-   repository, and a token from `claude setup-token` or an Anthropic API key.
+   repository, an `OPENROUTER_API_KEY` from [OpenRouter](https://openrouter.ai/settings/keys)
+   with some credit, and a token from `claude setup-token` or an Anthropic API key.
 4. Name the repository, write a theme such as "sea animals", and start the task.
 
 ## Improvement rounds

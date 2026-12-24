@@ -1,0 +1,6 @@
+numpy
+pillow
+pymupdf
+scipy
+# Its Python interface changed in 1.0.
+vtracer~=1.0
