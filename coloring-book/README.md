@@ -1,20 +1,24 @@
 # coloring-book
 
-A small [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) 0.1
-factory that turns a theme into a coloring book, as a PDF to print. It is a first,
-simple version: no cover, no review and no publishing.
+An [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec) 0.1 factory
+that turns a theme into a coloring book, as a PDF to print. It looks at its own pages,
+sends weak ones back, and improves itself.
 
 ```text
-start → draw → handoff → end
+start → draw ⇄ review → handoff → end
+improve → review → handoff
 ```
 
 | Stage | Worker | Purpose |
 | --- | --- | --- |
 | `draw` | `draw` | Draws the pages, builds the PDF and opens a pull request |
-| `handoff` | `foreman` | Replies with the link and what is on each page |
+| `review` | `review` | Checks every part of the request, looks at every page, and sends the book back at most twice |
+| `handoff` | `foreman` | Replies with the link and what is still missing, if anything |
+| `improve` | `improve` | Once a week, tries one change to this factory and measures it |
 
-A book is 5 A4 pages unless the request says otherwise. The pull request holds
-`<theme>/book.pdf` and an SVG file for each page. A person merges it.
+The request decides what the book is. Where it says nothing, a book has 5 pages in A4
+portrait, with black outlines on white. The pull request holds `<theme>/book.pdf` and an
+SVG file for each page. A person merges it.
 
 ## Usage with SuperQode Web
 
@@ -24,3 +28,22 @@ A book is 5 A4 pages unless the request says otherwise. The pull request holds
 3. Give it a `GITHUB_TOKEN` that can write contents and pull requests in that
    repository, and a token from `claude setup-token` or an Anthropic API key.
 4. Name the repository, write a theme such as "sea animals", and start the task.
+
+## Improvement rounds
+
+A round looks for what went wrong more than once, or what you corrected, in the tasks of
+the last 30 days. It tries one change, runs the old and the new factory on the same test
+tasks, three times each, and opens a pull request here. The review worker applies the
+rule in [its instructions](workers/review/worker.md) and closes a change that did not win.
+You merge one that did.
+
+What you write to the foreman counts as a correction, so say there what you did not like.
+
+A round costs real money or usage, and starts only when you start it or switch on its
+schedule. It needs, in SuperQode Web:
+
+- The factory added from GitHub.
+- Two folders with test tasks, one visible and one hidden from the factory, and a
+  spending limit. **Save as a test task...** under a finished task adds one.
+- A `GITHUB_TOKEN` that can also write contents and pull requests here, and that cannot
+  reach the test tasks.
