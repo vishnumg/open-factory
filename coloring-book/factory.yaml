@@ -13,7 +13,7 @@ repositories:
   - {owner: vishnumg, name: open-industries, deferred: true}
 
 # Names only; the runtime supplies the values.
-secrets: [GITHUB_TOKEN]
+secrets: [GITHUB_TOKEN, OPENROUTER_API_KEY]
 
 # Defaults every worker inherits unless its worker.md overrides them.
 workerDefaults:
@@ -33,10 +33,14 @@ blueprint:
       outputs: >-
         The URL of the pull request with the book, the path of its PDF,
         everything the request asked for with how it was met, and one line on
-        each page.
+        each page. Or the reason why there is no book.
       prompt:
         file: stages/draw.md
-      to: review
+      to:
+        - stage: review
+          when: There is a pull request with a book.
+        - stage: handoff
+          when: No book could be made.
     review:
       worker: review
       inputs: >-

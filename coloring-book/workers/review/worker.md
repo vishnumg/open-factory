@@ -44,8 +44,11 @@ see. If that is not what was meant, the page is not recognizable.
 A page fails when one of these is true:
 
 - **Subject:** it is hard to recognize, or something it is known for is missing or wrong.
-- **Build:** parts have the wrong proportions or do not join, such as an arm that starts
-  beside the shoulder, or a hand that does not reach what it holds.
+- **Build:** parts have the wrong proportions or number or do not join, such as a hand with
+  six fingers, a fifth leg, an arm that starts beside the shoulder, or a tool that could not
+  work. An image model draws the pages, and these are its usual mistakes: count.
+- **Halves:** on a page that is partly colored, the color is on the wrong side or runs over
+  the lines, or the uncolored part does not show the same picture.
 - **Lines:** there are stray lines, gaps in an outline, lines that show through something
   in front of them, or things that cross the subject by accident.
 - **Coloring:** lines run together into a black patch, or there is gray or color that
