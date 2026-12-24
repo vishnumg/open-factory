@@ -45,7 +45,8 @@ the pull request that it touches one.
 
 - `/factory/history` holds this factory's tasks of the last 30 days, one folder
   each: `task.json` with the repository, the request, stages, costs, the owner's
-  answers and messages, and a transcript for each stage.
+  answers and messages, and the scores, and a transcript for each stage. A scorer cannot
+  see the pages, so a passing score does not prove that they are good.
 - **The books themselves.** Transcripts do not show the pages. Clone the task's
   repository into `/tmp`, check out its pull request, make a picture of every page of
   `book.pdf` with pymupdf, and look at them. Never write to these repositories.

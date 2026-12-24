@@ -36,15 +36,15 @@ and folder in them:
 | `automations/weekly-improvement/automation.md` | When a round starts |
 | `stages/improve.md` and `workers/improve/worker.md` | How a round works, what it may read, and what it may change |
 | `workers/review/worker.md` | Someone other than the maker who judges the work itself, and "The rule for a better factory" |
+| `scorers/task-outcome/scorer.md` | A judge who grades every finished task, so that a round sees which ones fell short |
 | In `factory.yaml` | The `improve` stage, which leads to the review, and this repository as a deferred one |
 
 Judge the product and not what the maker says about it: open the page, run the program.
 Without that, a round has nothing to measure. Then write test tasks for it, in places
 apart from this public repository.
 
-`skills/`, `scorers/` and `runners/` are optional. A factory uses
-only the files in its own folder, so one factory can change without affecting the
-others. Add it to the table above, and check every factory with:
+`skills/` and `runners/` are optional. A factory uses only the files in its own folder,
+so one factory can change without affecting the others. Add it to the table above, and check every factory with:
 
 ```sh
 pip install superqode==2.50.1
