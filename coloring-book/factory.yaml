@@ -2,12 +2,15 @@
 # Spec: https://github.com/warpdotdev/open-factory-spec
 schemaVersion: "0.1"
 name: "coloring-book"
-description: Turns a theme into a short coloring book, as a PDF to print.
+description: Turns a theme into a short coloring book, as a PDF to print, and improves itself.
 
 codeForges: [github]
 
-# None of its own: each task names the repository its book goes into.
-repositories: []
+# Each task names the repository its book goes into. The one listed here is the
+# factory's own. It is deferred, so only the improve worker, which requires it, gets
+# a checkout.
+repositories:
+  - {owner: vishnumg, name: open-industries, deferred: true}
 
 # Names only; the runtime supplies the values.
 secrets: [GITHUB_TOKEN]
@@ -26,16 +29,55 @@ blueprint:
   stages:
     draw:
       worker: draw
+      inputs: The request, and the review's findings when the book comes back.
       outputs: >-
-        The URL of the pull request with the book, the path of its PDF, and one
-        line on each page.
+        The URL of the pull request with the book, the path of its PDF,
+        everything the request asked for with how it was met, and one line on
+        each page.
       prompt:
         file: stages/draw.md
-      to: handoff
+      to: review
+    review:
+      worker: review
+      inputs: >-
+        The request and the pull request with the book, or the pull request of
+        an improvement round.
+      outputs: >-
+        One verdict with the full commit SHA it covers: PASS, FAIL or STOP; for
+        each part of the request whether it is met; the findings for each page;
+        and whether the pull request is from an
+        improvement round.
+      prompt:
+        file: stages/review.md
+      to:
+        - stage: handoff
+          when: The pull request is from an improvement round, whatever the verdict.
+        - stage: draw
+          when: The pull request holds a book, and the verdict is FAIL.
+        - stage: handoff
+          when: The pull request holds a book, and the verdict is PASS or STOP.
     handoff:
       worker: foreman
       prompt: >-
-        Write the reply to the requester: a link to the pull request, the path
-        of the PDF in it, and what is on each page. If there is no book, say
-        why. End with just that reply.
+        Write a short reply to the requester: a link to the pull request, the
+        path of the PDF in it, and what the book shows, in a few lines. Do not
+        list the pages one by one. If a request with two readings was settled,
+        say how. If the review ended with STOP, say first what is still missing
+        or not good enough. If there is no book, say why. For an improvement
+        round, say instead in a few lines what was tried, how it compared, and
+        whether the pull request waits for the owner to merge it, with its
+        link. End with just that reply.
       to: end
+    # Entered only by automations/weekly-improvement.
+    improve:
+      worker: improve
+      outputs: >-
+        The URL of a pull request with one tested change to the factory and its
+        comparison, or the reason the round ended without one.
+      prompt:
+        file: stages/improve.md
+      to:
+        - stage: review
+          when: The round opened a pull request.
+        - stage: handoff
+          when: The round ended without a pull request.
