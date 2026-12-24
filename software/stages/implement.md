@@ -13,3 +13,5 @@ limited to the acceptance criteria this slice covers.
 5. Run the project's checks, and check the change the way a user would.
 6. Open or update the pull request, and include the verification output. Give
    its URL, its head commit, and which criteria it covers.
+7. If you have a `deliver` tool, deliver the pull request's URL, with the pull
+   request's title as its title.
