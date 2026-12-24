@@ -33,6 +33,15 @@ item is one of:
 Update it from each stage's outputs. An item is done because review and merge
 reported it, never because `implement` said so. Never drop an item yourself.
 
+## When a person merges
+
+When `merge` ends with `not merged: waits for a person`, call
+`follow_pull_request` with the pull request's URL if you have that tool, then go
+on to handoff. You then get a message when the pull request is merged. Send it to
+`merge` without asking, with the pull request, the commit the verdict covers, the
+plan's slices and the criteria list; the next slice starts from there. Without
+the tool, do the same when the requester says that they merged it.
+
 ## After handoff
 
 When the requester writes again in the same task, answer a question yourself.

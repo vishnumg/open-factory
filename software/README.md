@@ -71,6 +71,14 @@ Two gates wait for a person, and only then:
 > every stage worker holds `GITHUB_TOKEN`. Branch protection on GitHub is the only
 > hard stop, so set it on projects where that matters.
 
+### When GitHub leaves the merge to you
+
+If branch protection asks for a person, the task hands off with the pull request
+still open and says so. Merge it when you are ready. With ofr, the task hears of
+the merge within about a minute, checks the default branch, and starts the next
+slice by itself. In a runtime without `follow_pull_request`, start a new task for
+what the reply lists as Remaining.
+
 ### Improvement rounds
 
 A round reads the factory's past tasks, changes one thing, and compares the
@@ -97,6 +105,7 @@ runtime can carry out:
 | Loads and validates | Yes | Yes |
 | Runs Claude Code workers in containers, with secrets | Yes. SuperQode 2.50.1 without SuperQode Web refuses: its own workers have no shell, network or secrets | Yes |
 | A message after `handoff` | Starts a new task | Goes to the stage it concerns |
+| Hears when you merge a pull request (`follow_pull_request`) | No | Yes |
 | Past tasks and comparison, for rounds | Yes | Not yet |
 
 ```sh
