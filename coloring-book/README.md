@@ -26,6 +26,10 @@ OpenRouter, at $0.007 each in December 2026. They are about 1,000 pixels wide, s
 [script](workers/draw/skills/make-pages/) traces their outlines to print sharp. It also sets
 the exact page size, and colors one half of a page when that is asked for.
 
+After every task, the [task outcome](scorers/task-outcome/scorer.md) scorer grades whether
+each part of the request was met. It reads the transcripts and cannot see the pages, which
+the review does. Its grade changes nothing about the book. Improvement rounds learn from it.
+
 ## Usage with SuperQode Web
 
 1. Create a GitHub repository for the books, with at least a README in it.

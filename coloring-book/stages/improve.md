@@ -1,11 +1,11 @@
 Run one improvement round on this factory. Its repository is `open-industries`, and
 its files are in `coloring-book/`.
 
-1. **Collect.** Read the last 30 days of tasks, and the earlier rounds. Look at the
-   books themselves, and for the owner's corrections, parts of a request that the
-   factory left out or refused, findings the review repeats, books sent back or
-   stopped, books the review passed and the owner did not like, failed work, and slow
-   or costly stages.
+1. **Collect.** Read the last 30 days of tasks and their scores, and the earlier
+   rounds. Look at the books themselves, and for tasks that did not pass, the owner's
+   corrections, parts of a request that the factory left out or refused, findings the
+   review repeats, books sent back or stopped, books the review passed and the owner
+   did not like, failed work, and slow or costly stages.
 2. **Decide whether to act.** You need a pattern seen in two tasks, or one plain
    correction from the owner. With neither, end the round and say so.
 3. **Change.** Try one idea on a new branch, and write down what should get

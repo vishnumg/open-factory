@@ -16,7 +16,7 @@ OWN = ("vishnumg", "open-industries")
 
 
 def settings(file: Path) -> dict:
-    """The front matter of a worker or an automation."""
+    """The front matter of a worker, a scorer or an automation."""
     if not file.is_file():
         return {}
     return yaml.safe_load(file.read_text().split("---\n")[1]) or {}
@@ -49,6 +49,10 @@ def problems(factory: Path) -> list[str]:
         found.append("the improve worker does not require this repository")
     if not names_itself(about.get("repositories"), deferred=True):
         found.append("factory.yaml does not list this repository as deferred")
+
+    scorers = [settings(file) for file in factory.glob("scorers/*/scorer.md")]
+    if not any(scorer.get("scopeMode") == "task" for scorer in scorers):
+        found.append("no scorer judges the whole task (scopeMode: task)")
 
     scheduled = [settings(file) for file in factory.glob("automations/*/automation.md")]
     if not any(
