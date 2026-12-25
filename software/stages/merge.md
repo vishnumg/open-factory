@@ -1,6 +1,10 @@
 Merge the pull request that was reviewed, and make sure the default branch still
 works.
 
+When a person has already merged it, skip steps 1 to 3 and start at step 4. If
+they merged a different commit than the one the verdict covers, list what the
+extra commits changed under **Not checked**.
+
 1. **Check the commit.** Compare the pull request's head commit with the one the
    verdict covers. If they differ, merge nothing and say that a newer commit
    needs review.
@@ -18,6 +22,8 @@ works.
 5. **Revert what broke.** If the merge broke them, and they passed before it,
    open a pull request that only reverts the merge, wait for its checks, merge
    it, and check the default branch again. Never edit the change to repair it.
+   When a person made the merge, do not revert it: say what broke, so that
+   `implement` fixes it.
 6. **Update the criteria list**, starting from the one in the last merge result
    when there is one:
    - **Done**: review confirmed it and it is merged. Name its pull request.
@@ -25,5 +31,5 @@ works.
    - **Remaining**: not built yet, in the order it will be built.
 
 End with one line that says how it went: `merged, nothing remains`,
-`merged, a slice remains`, `reverted`, `not merged: needs a new review`,
+`merged, a slice remains`, `merged, needs a fix`, `reverted`, `not merged: needs a new review`,
 `not merged: needs a fix` or `not merged: waits for a person`.

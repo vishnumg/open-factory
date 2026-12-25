@@ -137,8 +137,9 @@ blueprint:
           when: Nothing was merged, because the pull request has a newer commit than the reviewed one.
         - stage: implement
           when: >-
-            The merge was reverted, or nothing was merged because a check
-            failed or the branch conflicts.
+            The merge was reverted, a person's merge broke the default branch,
+            or nothing was merged because a check failed or the branch
+            conflicts.
         - stage: implement
           when: The change was merged and a slice of the plan remains.
         - stage: handoff
@@ -152,7 +153,9 @@ blueprint:
         the translated request with their one-line explanations, so the
         requester learns them. For a question, the reply is the answer. End with
         the criteria list under three headings, leaving out any that would be
-        empty: Done, Not checked (with the reason for each) and Remaining. For an
+        empty: Done, Not checked (with the reason for each) and Remaining. If a
+        pull request waits for a person to merge it, say so first, and what
+        happens once it is merged. For an
         improvement round, say in a few lines what was tried, how it compared
         and whether it was adopted. The runtime delivers your final message to
         the person who asked, so end with just that reply.
