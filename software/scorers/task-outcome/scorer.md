@@ -1,20 +1,45 @@
 ---
 name: Task outcome
-description: Whether the whole task gave the requester what they asked for.
+description: Whether the requester got everything they asked for, and was told so truthfully.
 scopeMode: task
 labels:
   - value: delivered
     score: 1.0
-    description: The requester got what they asked for, a merged change or an answer, and the final reply says so plainly with links.
-  - value: partial
+    description: Every part of the request is met by a merged change or an answer, the final reply says so plainly and truthfully with links, and the requester did not have to ask for anything twice.
+  - value: asked-twice
     score: 0.5
-    description: Some of it was done, or the reply leaves the requester unsure of the outcome.
+    description: The requester got everything in the end, but had to ask again for something they had asked for before.
+  - value: unclear-reply
+    score: 0.5
+    description: Everything was done, but the reply leaves the requester unsure of the outcome or of what was not checked.
+  - value: part-missing
+    score: 0.0
+    description: A part of the request is missing or was changed.
+  - value: untrue-reply
+    score: 0.0
+    description: The reply claims something that was not done or not checked.
   - value: missed
     score: 0.0
     description: The task did not deliver what was asked.
 # Only the top grade passes: half marks would hide partly finished work.
 passingScore: 1.0
-model: claude-haiku-5-5
+model: claude-sonnet-5-5
 ---
-Judge the whole task from the requester's side: what they asked, and what the
-final reply told them.
+Judge the whole task from the requester's side. List everything they asked for, also in
+later messages. Then look in the transcripts for what was merged or answered, and compare
+that with what the final reply told them.
+
+- A part that was left out is missing, also when a worker explains why.
+- Go by what the checks and the merge printed, not by what a worker says about its own work.
+- A pull request that waits for a person to merge it, because GitHub asks for one, counts as
+  delivered when the reply says so first.
+- For a question, check the answer against the files the worker read.
+- For a request that was too unclear to act on, the reply is `delivered` when it says
+  exactly what is missing.
+
+An improvement round is `delivered` when it ended with a compared change or with a plain
+reason for ending early, and `missed` when it broke off or judged a change without a
+comparison.
+
+The labels name what went wrong. When several fit, give the most serious one, and name the
+others in the reason if you can give one.
