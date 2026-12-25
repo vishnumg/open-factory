@@ -76,6 +76,7 @@ blueprint:
             owner can make, or replaces an earlier decision record.
           prompt: Check that the translated request says what you meant, then read the plan. Approve it, or say what to change.
           outputs: "'approved' to start implementing, or 'changes' with what to change."
+          x-answers: [approved, changes]
       to:
         - stage: plan
           when: The plan-approval gate asked for changes to this plan.
@@ -112,6 +113,7 @@ blueprint:
           when: The review's verdict is HUMAN.
           prompt: The review explains why this change needs you, and ends with one question. Approving also merges it. Approve it, or say what to change.
           outputs: "'approved' to merge, or 'changes' with what to change."
+          x-answers: [approved, changes]
       to:
         - stage: handoff
           when: >-

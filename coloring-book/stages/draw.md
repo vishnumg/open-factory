@@ -14,6 +14,8 @@ from the default branch and open a new one. Otherwise:
    right.
 5. Go through your list and check each point against the pages.
 6. Commit the folder, push the branch and open a pull request. Do not merge it.
+7. If you have a `deliver` tool, deliver `book.pdf` under the title "Coloring book", and
+   again under that title after each change.
 
 If there is no book, end with the reason. Otherwise end with the pull request's URL, the
 path of the PDF, your list with how each point was met, and one line on each page.
