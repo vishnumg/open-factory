@@ -49,7 +49,7 @@ Copy the picture of each page that you choose to `<theme>/page-1.png` and so on,
 `<theme>/book.json`:
 
 ```json
-{"paper": "A4", "landscape": true, "pages": [{"picture": "page-1.png", "layout": "half"}]}
+{"paper": "A4", "landscape": true, "pages": [{"picture": "page-1.png", "layout": "sample"}]}
 ```
 
 | Layout | Page |
@@ -59,9 +59,9 @@ Copy the picture of each page that you choose to `<theme>/page-1.png` and so on,
 | `half` | One picture, its left half colored and its right half outlines |
 | `sample` | The same picture twice: colored on the left half, outlines on the right half |
 
-`half` and `sample` both answer "left half colored, right half to color". Use `half` for what
-has two equal halves, such as a mandala, and `sample` for anything else. `"colored": "right"`
-swaps the sides. `paper` is `A3`, `A4`, `A5`, `Letter` or `[width, height]` in millimetres.
+"Left half colored, right half to color" means `sample` for every subject, mandalas too: each
+half shows the whole picture. Use `half` only when the request asks for one picture that is split
+down the middle. `"colored": "right"` swaps the sides. `paper` is `A3`, `A4`, `A5`, `Letter` or `[width, height]` in millimetres.
 
 ```sh
 /tmp/pages-env/bin/python book.py <theme>
