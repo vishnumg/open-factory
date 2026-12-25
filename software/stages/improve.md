@@ -2,7 +2,7 @@ Run one improvement round on this factory. Its repository is `open-industries`, 
 its files are in `software/`.
 
 1. **Collect.** Read the last 30 days of tasks and scores, and the earlier
-   rounds. Look for failed work, the owner's corrections, reverted merges, work
+   rounds. Look for grades that did not pass, failed work, the owner's corrections, reverted merges, work
    sent back again and again, slow or costly stages, a pass that was later
    reverted or corrected, a HUMAN the owner approved unchanged, and things
    workers keep working out from scratch.

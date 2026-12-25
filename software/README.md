@@ -21,7 +21,7 @@ project gets a `CLAUDE.md` in its first pull request.
 | `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md`, feature specs and decision records |
 | `automations/weekly-improvement/` | Starts an improvement round every Monday, see [Improvement rounds](#improvement-rounds) |
 | `runners/general.yaml` | The sandbox: the Dev Containers universal image (Node.js, Python, Go, Java, .NET, Ruby, PHP, C++, git, `gh`) |
-| `scorers/<name>/scorer.md` | Judges of whole tasks and of implement runs |
+| `scorers/<name>/scorer.md` | Judges of each step and of the whole task, see [Scores](#scores) |
 
 ## Workflow
 
@@ -78,6 +78,25 @@ still open and says so. Merge it when you are ready. With ofr, the task hears of
 the merge within about a minute, checks the default branch, and starts the next
 slice by itself. In a runtime without `follow_pull_request`, start a new task for
 what the reply lists as Remaining.
+
+### Scores
+
+Judges grade every task, and improvement rounds learn from their grades. A judge reads
+the transcripts. It has no access to the project, and its grade never stops or merges
+anything.
+
+| Scorer | Grades | When | Model |
+| --- | --- | --- | --- |
+| `triage-quality` | Was the request understood, are the findings grounded in the code, is the route right? | After each triage | Sonnet |
+| `plan-quality` | Can it be built and tested as written, and was the owner asked exactly when needed? | After each plan | Sonnet |
+| `change-quality` | Is the change focused, tested and checked? | After each implement run | Sonnet |
+| `review-verdict` | **Were the verdicts right?** A PASS merges code. | At the end, knowing what happened after each verdict | Opus |
+| `task-outcome` | Did the requester get everything they asked for? | At the end | Sonnet |
+
+The labels name what went wrong, such as `missed-a-problem` or `did-not-run-it` for a verdict,
+so that rounds can count causes. Each has a number too, because the specification asks for
+one, but only 1.0 passes. A task that breaks off has no grades from the end, and
+`no-verdict` means that there was nothing to review.
 
 ### Improvement rounds
 

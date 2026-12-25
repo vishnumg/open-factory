@@ -43,7 +43,12 @@ sends them to the owner. Say in the pull request that it touches one.
 
 - `/factory/history` holds this factory's tasks of the last 30 days, one folder
   each: `task.json` with the request, stages, costs, the owner's answers and the
-  scores, and a transcript for each stage.
+  scores, and a transcript for each stage. Each score names what it grades, and in some
+  runtimes the judge's reason. Start with the grades that did not pass, and with
+  `review-verdict` first: a wrong PASS merges broken code. A judge can be wrong, so
+  confirm its reason in the transcript before you act on it. The labels name what went
+  wrong, so the same label in several tasks is a pattern. `no-verdict` says nothing
+  about the reviewer, and a task that broke off has no grades from its end.
 - `/factory/comparisons` holds the stored comparisons of earlier rounds.
 - Earlier rounds are the pull requests labelled `improvement-round` in this
   repository: `gh pr list --state all --label improvement-round`. A closed one
