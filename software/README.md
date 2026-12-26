@@ -58,8 +58,9 @@ Two gates wait for a person, and only then:
   make, or a plan that replaces an earlier decision record.
 - **`approval`** opens when review answers `HUMAN`: a revert would not undo the
   change, it is sensitive, something decisive could not be checked, it changes
-  something you decided, it was sent back three times, or it changes how the
-  factory is measured or overseen. Approving also merges it.
+  something you decided, it was sent back three times, it changes how the
+  factory is measured or overseen, or it repairs a proven fault of the factory
+  that no test task shows. Approving also merges it.
 
 | Verdict | Next |
 | --- | --- |
@@ -107,7 +108,8 @@ task, on your corrections, and on a likely cause seen in two tasks. It makes the
 change that best keeps the problem away, a repair or a check before more instructions,
 tries it on the case it comes from, and compares the
 current and the changed factory on the same test tasks. Review adopts a change
-only when it meets the rule in `workers/review/worker.md`, and sends anything that
+only when it meets the rule in `workers/review/worker.md`. A repair of a proven cause that
+makes nothing worse, but that no test task shows a gain for, is proposed to you. Review also sends anything that
 touches the tests, the scorers, review, merging, the gates, secrets or the improve
 worker to you.
 

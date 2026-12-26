@@ -134,6 +134,10 @@ code, request or transcript.
   the cause is proven or likely, and what shows it.
 - `## Change`: the one change, why it keeps the problem away better than the others you
   considered, what it did on the case it comes from, and what it should improve.
+- `## Reproduction`: for a proven cause, the commands that show the fault before the change
+  and not after it, with an input you made up, never one from a task. The reviewer runs them.
+  With them, a repair that no test task shows can still be proposed to the owner. If the
+  fault cannot be shown this way, say so.
 - `## Result`: for each visible test task and version, passes out of three,
   average cost and time; for the hidden tasks, totals only; and the id of the
   stored comparison.

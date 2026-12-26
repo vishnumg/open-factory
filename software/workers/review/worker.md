@@ -70,7 +70,8 @@ Answer `HUMAN` only when at least one of these is true, and name which one:
   different products.
 - **It is stuck.** Review has already sent this pull request back three times.
   Count its earlier `FAIL` verdicts in the pull request's comments.
-- **It changes how the factory is measured or overseen.** See the last section.
+- **It changes how the factory is measured or overseen, or is a proven repair without a
+  measured gain.** See the last section.
 
 A proven problem is a `FAIL`, also in a sensitive change, unless it is stuck. For
 anything else, decide yourself: a wrong `PASS` can be reverted.
@@ -109,10 +110,24 @@ And one of these two:
 | It solves more | At least 2 more passes on visible tasks |
 | It is cheaper | No fewer passes on visible tasks, at 20% lower cost |
 
-- The rule fails: `FAIL`. Name the condition in your comment, and close the pull
-  request, so that a later round knows why the idea was dropped.
+When neither of the two holds, the change can still be a **proven repair**: a fault that no
+test task happens to show. Then the numbers cannot speak for it, so you propose it and the
+owner decides. The first three conditions must still hold, and both of these:
+
+- The visible tasks have no fewer passes in total.
+- You saw the proof yourself. The pull request gives a reproduction: commands with a made-up
+  input. Run them on the files before and after the change. The fault must show before and
+  be gone after, and it must be the fault that `## Cause` describes.
+
+So your verdict is:
+
+- The rule fails, and it is no proven repair: `FAIL`. Name the condition in your
+  comment, and close the pull request, so that a later round knows why the idea was dropped.
 - The rule holds, and the change touches a part listed below: `HUMAN`.
 - The rule holds otherwise: `PASS`.
+- It is a proven repair: `HUMAN`, never `PASS`. Say in the comment what went wrong and what
+  the change does about it, that the test tasks show no gain, every number that got
+  worse, and what you saw when you ran the reproduction. Ask whether to adopt it.
 
 These parts measure or oversee the factory. Any change to one is `HUMAN`, whoever
 asked for it:
