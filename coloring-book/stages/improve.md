@@ -7,15 +7,20 @@ its files are in `coloring-book/`.
    corrections, parts of a request that the factory left out or refused, the same kind of
    review finding in several tasks, books sent back or stopped, books the review passed
    and the owner did not like, failed work, and slow or costly stages.
-2. **Decide whether to act.** You need a pattern seen in two tasks, or one plain
-   correction from the owner. The pattern may come from scores, from reviews or from
-   both. With neither, end the round and say so, and list what you saw only once.
-3. **Change.** Try one idea on a new branch, and write down what should get
-   better before you measure it. The files must stay valid Open Factory Spec: the
+2. **Find the cause.** For each result that was not acceptable, say why it is not, and why
+   the factory made it that way, as your instructions say. Mark each cause as proven or
+   likely.
+3. **Decide whether to act.** You need one of these: a proven cause, also when it showed in
+   only one task; a plain correction from the owner; or a likely cause behind the same
+   problem in two tasks. With none, end the round and say so, and list the likely causes
+   with what would prove them.
+4. **Change.** Take the one cause that costs the most, and make the change that best keeps it
+   from happening again, on a new branch. Try it on the case it comes from. Write down what
+   should get better before you measure it. The files must stay valid Open Factory Spec: the
    comparison refuses an invalid factory.
-4. **Compare.** Run the current and the changed factory on the same test tasks,
+5. **Compare.** Run the current and the changed factory on the same test tasks,
    three times each, with `factory-compare COMMIT`.
-5. **Hand it to review.** Open a pull request whose files are exactly those that
+6. **Hand it to review.** Open a pull request whose files are exactly those that
    were compared, labelled `improvement-round`.
 
 If `/factory/history` or the command `factory-compare` does not exist, or it says
