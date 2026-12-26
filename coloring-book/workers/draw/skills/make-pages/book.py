@@ -44,6 +44,8 @@ SCALE = 4
 THICK = 2.5
 # A line is this much darker than the lightest place near it, however faint or colored it is.
 DARKER = 0.8
+# The paler parts of a line are only this much darker. They count where they join a line.
+PALER = 0.93
 # How far "near" reaches, in pixels of the picture.
 NEAR = 9
 # More white than this, in percent of a colored picture, is a part that was left uncolored.
@@ -66,13 +68,17 @@ def outlines(picture: Image.Image, colored: bool) -> numpy.ndarray:
         )
     )
     # Halfway between the two is the edge of a line, so it stays as thin as it was drawn.
-    lines = (large < lightest * DARKER) & (large < (lightest + darkest) // 2)
-    lines |= large < (100 if colored else 140)
+    inside = large < (lightest + darkest) // 2
+    dark = large < (100 if colored else 140)
+    lines = inside & (large < lightest * DARKER) | dark
     found, count = ndimage.label(lines, numpy.ones((3, 3)))
     sizes = numpy.bincount(found.ravel(), minlength=count + 1)
     specks = sizes < (2 * SCALE) ** 2
     specks[0] = False
-    return lines & ~specks[found]
+    lines &= ~specks[found]
+    # A pale line wavers around any limit. Following it from its darker parts keeps it whole.
+    pale = inside & (large < lightest * PALER)
+    return ndimage.binary_propagation(lines, numpy.ones((3, 3)), mask=lines | pale)
 
 
 def drawn(lines: numpy.ndarray) -> pymupdf.Document:
