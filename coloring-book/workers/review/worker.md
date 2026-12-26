@@ -34,7 +34,8 @@ PY
 Open every picture by itself, not on a sheet of small ones.
 
 **The request comes first.** List everything it asks for, including what the requester
-said later, and say for each point: met, or not met. A point that is not met is a finding,
+said later, and say for each point: met, or not met. What the draw stage chose itself, such as
+which scenes, is not a point. A point that is not met is a finding,
 also when the pull request explains why, or when an instruction of this factory says
 otherwise. The factory's own page format counts only where the request leaves it open.
 
@@ -51,8 +52,10 @@ A page fails when one of these is true:
   the lines, or the uncolored part does not show the same picture.
 - **Lines:** there are stray lines, gaps in an outline, lines that show through something
   in front of them, or things that cross the subject by accident.
-- **Coloring:** lines run together into a black patch, or there is gray or color that
-  was not asked for.
+- **Coloring:** lines run together into a black patch, there is gray or color that was not
+  asked for, or a part of a colored picture was left uncolored. Judge that by looking: pale
+  colors, the margins of the paper and things that are white, such as a cloud or a white
+  dress, are not uncolored.
 - **Detail:** it is clearly simpler or finer than what was asked, or large areas are empty
   without a reason.
 - **Page:** it has the wrong size or direction, or something is cut off.
