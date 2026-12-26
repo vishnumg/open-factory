@@ -48,7 +48,8 @@ book, on your corrections, and on a likely cause seen in two books. It makes the
 that best keeps the problem away, a repair or a check before more instructions, runs the old and the new factory on the same test
 tasks, three times each, and opens a pull request here. The review worker applies the
 rule in [its instructions](workers/review/worker.md) and closes a change that did not win.
-You merge one that did.
+You merge one that did. A repair of a proven cause that makes nothing worse, but that no test
+task shows a gain for, stays open too: the review says so, and you decide.
 
 What you write to the foreman counts as a correction, so say there what you did not like.
 

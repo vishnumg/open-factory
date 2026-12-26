@@ -11,7 +11,8 @@ own workers, stages and rules, written in the
 | [`ofr-dev`](ofr-dev/) | Changes to [Open Factory Runtime](https://github.com/vishnumg/open-factory-runtime) (`ofr`), from requests to reviewed pull requests |
 
 Every factory improves itself: once a week it can look at how its own work went, change
-one thing, and keep the change only if test tasks show that it is better. `ofr-dev` came
+one thing, and keep the change if test tasks show that it is better. A proven repair that
+they do not show is proposed to the owner. `ofr-dev` came
 before this rule and does not follow it yet.
 
 Each factory's README says how it works and how to run it.

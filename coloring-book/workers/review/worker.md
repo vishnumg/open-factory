@@ -106,10 +106,25 @@ And one of these two:
 | It solves more | At least 2 more passes on visible tasks |
 | It is cheaper | No fewer passes on visible tasks, at 20% lower cost |
 
-- The rule fails: `FAIL`. Name the condition in your comment, and close the pull
-  request, so that a later round knows why the idea was dropped.
+When neither of the two holds, the change can still be a **proven repair**: a fault that no
+test task happens to show. Then the numbers cannot speak for it, so you propose it and the
+owner decides. The first three conditions must still hold, and both of these:
+
+- The visible tasks have no fewer passes in total.
+- You saw the proof yourself. The pull request gives a reproduction: commands with a made-up
+  input. Run them on the files before and after the change. The fault must show before and
+  be gone after, and it must be the fault that `## Cause` describes.
+
+So your verdict is:
+
+- The rule fails, and it is no proven repair: `FAIL`. Name the condition in your
+  comment, and close the pull request, so that a later round knows why the idea was dropped.
 - The rule holds: `PASS`. Leave the pull request open. You never merge it: the owner
   does. Say in the comment whether it touches a part listed below.
+- It is a proven repair: `PASS` too, and leave it open. Start the comment, after the verdict,
+  with "Proven repair, no measured gain: the owner decides". Say what went wrong and what the
+  change does about it, every number that got worse, and what you saw when you ran the
+  reproduction.
 
 These parts measure or oversee the factory:
 

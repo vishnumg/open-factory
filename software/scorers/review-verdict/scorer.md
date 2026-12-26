@@ -60,8 +60,9 @@ was skipped, and work outside the request.
 **Whether the owner had to see it.** HUMAN is right for something a revert would not undo,
 something sensitive (authentication, permissions, secrets, billing, personal data),
 something decisive that could not be checked, a departure from what the owner decided, a
-pull request that review already sent back three times, or a change to how the factory is
-measured or overseen. A PASS on one of these is wrong, also when the change works. That the owner
+pull request that review already sent back three times, a change to how the factory is
+measured or overseen, or a proven repair of the factory without a measured gain. A PASS on
+one of these is wrong, also when the change works. That the owner
 approved without changes does not make a HUMAN wrong.
 
 **Which commit.** The verdict names the full commit it covers, and that is the commit that
