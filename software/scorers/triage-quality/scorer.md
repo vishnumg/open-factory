@@ -30,6 +30,11 @@ worked; the last one of triage is the one to grade.
 2. Check the claims about the project against what the worker opened or ran. A file, a
    command or a behaviour that the transcript never shows is a guess. A bug that could
    have been reproduced must have been tried.
+
+   The project's `CLAUDE.md` is an exception. Claude Code gives it to every worker at the
+   start, and the transcript does not show that. A claim about it is not a guess, unless
+   something in the transcript contradicts it. `AGENTS.md` and every other file have to be
+   opened.
 3. Decide the route yourself, then compare:
    - `handoff`: a question, no project named, or too unclear to act on;
    - `plan`: a new project, a real design choice, or a conflict with a feature spec or

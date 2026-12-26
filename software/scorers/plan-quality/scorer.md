@@ -36,8 +36,10 @@ to grade.
    acceptance criterion, and nothing was added that nobody asked for.
 2. Take each criterion and name the test that would fail without it. If you cannot, the
    criterion is vague. Look for what happens on wrong input, missing data and errors.
-3. Check that the files, types and conventions it builds on are in the transcript. The
-   data shape has one owner for each piece of state.
+3. Check that the files, types and conventions it builds on are in the transcript. Those
+   from the project's `CLAUDE.md` need not be: Claude Code gives that file to every worker at
+   the start, and the transcript does not show it. The data shape has one owner for each
+   piece of state.
 4. The slices come in an order that works, and the first gives the person something to run.
 5. The owner's approval is needed for a new project, a product choice that nothing in the
    project settles, or replacing a decision record, and for nothing else.
