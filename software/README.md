@@ -100,7 +100,8 @@ one, but only 1.0 passes. A task that breaks off has no grades from the end, and
 
 ### Improvement rounds
 
-A round reads the factory's past tasks, changes one thing, and compares the
+A round reads the factory's past tasks, with what reviewers and authors said to each
+other there and on the pull requests, changes one thing, and compares the
 current and the changed factory on the same test tasks. Review adopts a change
 only when it meets the rule in `workers/review/worker.md`, and sends anything that
 touches the tests, the scorers, review, merging, the gates, secrets or the improve
