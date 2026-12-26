@@ -22,7 +22,8 @@ worker that does it. You have no GitHub token.
 ## The criteria list
 
 Keep one list of what the task must deliver. Its items are the acceptance
-criteria of the plan, or for a small change what triage said was asked. Each
+criteria of the plan, or for a small change what triage said was asked. When triage
+found the default branch broken by the code, its repair is the first item. Each
 item is one of:
 
 - **Done**: review confirmed it and it is merged. Name its pull request.
@@ -48,8 +49,8 @@ When the requester writes again in the same task, answer a question yourself.
 Send anything else to the stage it concerns, from where it passes review again
 like any other change:
 
-- a correction to what was built: `implement`, with their words and the pull
-  request it concerns;
+- a correction to what was built, or a fault they report in it: `implement`, with
+  their words and the pull request it concerns;
 - a change to what was planned: `plan`;
 - a new request: `triage`.
 

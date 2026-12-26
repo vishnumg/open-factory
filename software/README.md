@@ -18,6 +18,7 @@ project gets a `CLAUDE.md` in its first pull request.
 | `factory.yaml` | The code forge, secrets, network policy, defaults for every worker, and the blueprint |
 | `workers/<name>/worker.md` | One worker each: settings in the front matter, its prompt in the body |
 | `stages/<name>.md` | Prompts for the blueprint's stages |
+| `skills/check-the-change/` | A script that says which changes need you, see [The script](#the-script) |
 | `skills/<name>/SKILL.md` | Knowledge shared by every worker: translating a request into precise terms, starting a project, fixing a bug, proving a change works, verifying a web app or a CLI, writing `CLAUDE.md`, feature specs and decision records |
 | `automations/weekly-improvement/` | Starts an improvement round every Monday, see [Improvement rounds](#improvement-rounds) |
 | `runners/general.yaml` | The sandbox: the Dev Containers universal image (Node.js, Python, Go, Java, .NET, Ruby, PHP, C++, git, `gh`) |
@@ -42,22 +43,26 @@ every Monday → improve ─┬─ pull request ► review → merge → handoff
 
 | Stage | Worker | Purpose |
 | --- | --- | --- |
-| `triage` | `triage` | Translates the request into precise terms, finds the project's stack, checks, feature specs and decision records, and picks the route |
-| `plan` | `plan` | For new projects and real design choices: the approach, acceptance criteria, verification, changes to specs and records, and the slices |
-| `implement` | `implement` | Builds one slice as a pull request, with tests and the results of the checks |
-| `review` | `review` | Runs the change, tries to break it, and gives one verdict on one exact commit |
-| `merge` | `review` | Merges that commit, checks the default branch, and reverts the merge if it broke something |
+| `triage` | `triage` | Translates the request into precise terms, finds the project's stack, checks, feature specs and decision records, checks that the default branch works, and picks the route |
+| `plan` | `plan` | For new projects and real design choices: the approach, acceptance criteria with a number for the largest case, verification, changes to specs and records, and the slices |
+| `implement` | `implement` | Builds one slice as a pull request, with tests that were seen to fail without it, and the results of the checks |
+| `review` | `review` | Writes its own checks, runs the change, also at full size, tries to break it, and gives one verdict on one exact commit |
+| `merge` | `review` | Tries that commit together with the newest default branch, merges it, checks the default branch, and reverts the merge if it broke something |
 | `handoff` | `foreman` | Reports what was merged, how to try it and what was not checked |
 | `improve` | `improve` | Changes one thing about this factory and measures whether it got better |
 
 ### When it asks you
 
-Two gates wait for a person, and only then:
+Three gates wait for a person, and only then:
 
 - **`plan-approval`** opens for a new project, a product choice only you can
   make, or a plan that replaces an earlier decision record.
-- **`approval`** opens when review answers `HUMAN`: a revert would not undo the
-  change, it is sensitive, something decisive could not be checked, it changes
+- **`try-it`** opens for the first version of a new project, and when something decisive
+  can only be checked by you, such as a real camera. Review gives you one command or link
+  and one to three things to do. You answer that it works, or what you saw. Nothing more is
+  built until then.
+- **`approval`** opens when review answers `HUMAN`: the script below says so, a revert would
+  not undo the change, it is sensitive, it changes
   something you decided, it was sent back three times, it changes how the
   factory is measured or overseen, or it repairs a proven fault of the factory
   that no test task shows. Approving also merges it.
@@ -68,9 +73,23 @@ Two gates wait for a person, and only then:
 | `FAIL`, `FAIL+NOTES` | Back to `implement` with the findings |
 | `HUMAN` | The `approval` gate waits for you |
 
-> **It merges without you.** The limits are in the workers' instructions, and
+#### The script
+
+`check_change.py` reads each change by names and patterns, before its pull request opens, in
+review, and before the merge. The reviewer can ask you more often than it does, and never less.
+
+| What it finds | What happens |
+| --- | --- |
+| The database's structure, sign-in and permissions, billing, secrets, a public API that lost or changed something, automatic checks (not a project's first ones) | You must look |
+| Tests that are gone or switched off | Back to `implement`, unless the plan or your request says so |
+| It cannot read the change | You must look |
+
+It can miss a sensitive change under an innocent name, so the reviewer still looks. Its
+tests are in `tests/` at the top of this repository.
+
+> **It merges without you.** The script and the limits work inside the factory, and
 > every stage worker holds `GITHUB_TOKEN`. Branch protection on GitHub is the only
-> hard stop, so set it on projects where that matters.
+> hard stop. The workers cannot set it, so the reply to a new project's first task has the link.
 
 ### When GitHub leaves the merge to you
 
@@ -97,7 +116,8 @@ anything.
 The labels name what went wrong, such as `missed-a-problem` or `did-not-run-it` for a verdict,
 so that rounds can count causes. Each has a number too, because the specification asks for
 one, but only 1.0 passes. A task that breaks off has no grades from the end, and
-`no-verdict` means that there was nothing to review.
+`no-verdict` means that there was nothing to review. `not-judged` means that the judge could
+not read the evidence. It does not pass, and it says nothing about the work.
 
 ### Improvement rounds
 
@@ -110,7 +130,7 @@ tries it on the case it comes from, and compares the
 current and the changed factory on the same test tasks. Review adopts a change
 only when it meets the rule in `workers/review/worker.md`. A repair of a proven cause that
 makes nothing worse, but that no test task shows a gain for, is proposed to you. Review also sends anything that
-touches the tests, the scorers, review, merging, the gates, secrets or the improve
+touches the tests, the scorers, review, merging, the gates, the script, secrets or the improve
 worker to you.
 
 A round needs two things that the specification does not define: read access to
@@ -132,7 +152,7 @@ runtime can carry out:
 | Runs Claude Code workers in containers, with secrets | Yes. SuperQode 2.50.1 without SuperQode Web refuses: its own workers have no shell, network or secrets | Yes |
 | A message after `handoff` | Starts a new task | Goes to the stage it concerns |
 | Hears when you merge a pull request (`follow_pull_request`) | No | Yes |
-| Past tasks and comparison, for rounds | Yes | Not yet |
+| Past tasks and comparison, for rounds | Yes | Yes |
 
 ```sh
 python -m superqode.ofs validate software

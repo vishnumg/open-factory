@@ -35,7 +35,7 @@ sends them to the owner. Say in the pull request that it touches one.
 
 - the test tasks, the scorers, and the rule for a better factory
 - the review worker and its verdict rules
-- the merge stage, both gates, and any workflow that lets code skip review
+- the merge stage, the gates, the `check-the-change` script, and any workflow that lets code skip review
 - secrets and network access
 - this worker, its stage and its schedule
 
@@ -48,7 +48,7 @@ sends them to the owner. Say in the pull request that it touches one.
   `review-verdict` first: a wrong PASS merges broken code. A judge can be wrong, so
   confirm its reason before you act on it. The labels name what went
   wrong, so the same label in several tasks is a pattern. `no-verdict` says nothing
-  about the reviewer, and a task that broke off has no grades from its end.
+  about the reviewer, `not-judged` says nothing about the work, and a task that broke off has no grades from its end.
 - **What reviewers and authors said to each other**, in every task, also one whose
   grades all passed. Put the transcripts of `review` and of the `implement` run after it
   side by side: what review found or noted, and what the author changed, answered or

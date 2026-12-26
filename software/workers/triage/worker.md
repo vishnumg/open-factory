@@ -19,6 +19,12 @@ Report:
 - the project's kind (web app, CLI, library, service) and stack, or that the
   repository is empty;
 - how the project builds, tests and checks itself, with the commands;
+- whether the default branch works: the result of its latest CI run
+  (`gh run list --branch <default branch>`), or without CI, of the project's fast
+  checks. Skip this for a question or an empty repository. If it is broken, say what
+  fails. When the code is at fault, the repair is the first piece of work, in a pull
+  request of its own, and the request comes after it. When something outside the code
+  is, such as an expired token, say so and go on;
 - the parts of the code involved, citing the files you read;
 - the feature specs (`docs/specs/`) and decision records (`docs/adr/`) the
   request touches, and any conflict between them and the request;

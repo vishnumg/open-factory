@@ -21,6 +21,9 @@ labels:
   - value: missed
     score: 0.0
     description: The task did not deliver what was asked.
+  - value: not-judged
+    score: 0.0
+    description: The evidence was missing, cut off or not read, so this says nothing about the work.
 # Only the top grade passes: half marks would hide partly finished work.
 passingScore: 1.0
 model: claude-sonnet-5-5
@@ -40,6 +43,11 @@ that with what the final reply told them.
 An improvement round is `delivered` when it ended with a compared change or with a plain
 reason for ending early, and `missed` when it broke off or judged a change without a
 comparison.
+
+**Read before you grade.** Open every evidence file of the work you grade, and read it to its
+end, the diffs too. A summary is a claim and not evidence. If you did not read a part that
+the grade rests on, or a file is missing or cut off there, the label is `not-judged`: say what is missing. Never
+give a passing label for work you did not read.
 
 The labels name what went wrong. When several fit, give the most serious one, and name the
 others in the reason if you can give one.
