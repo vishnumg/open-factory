@@ -13,14 +13,14 @@ python3 -m venv /tmp/pages-env && /tmp/pages-env/bin/pip install -q -r requireme
 ## 1. Pictures
 
 ```sh
-/tmp/pages-env/bin/python picture.py /tmp/try/page-1.png --style lines --ratio 2:3 \
+/tmp/pages-env/bin/python picture.py /tmp/try/page-1.png --page 1 --style lines --ratio 2:3 \
   "A fishing boat in a storm, seen from the side, with two fishermen pulling a net ..."
 ```
 
 This asks Recraft V4.1 Flash V2, through OpenRouter, for three pictures and writes
 `page-1-1.png` to `page-1-3.png`. A picture costs under one US cent, so choose the best of
-several. The script adds what every page needs: clean outlines, white background, no gray,
-no text. You write what the page shows:
+several. The script adds what every page needs: clean outlines, a white background or every
+area colored, no gray, no text. Do not say it again or differently. You write what the page shows:
 
 - The subject and what it does, what is around it, the point of view, and how much detail.
   Name the parts that make it recognizable, and count what must be counted.
@@ -29,7 +29,10 @@ no text. You write what the page shows:
   together, and change the scene or composition itself.
 
 The model takes only text. It cannot change a picture, so to correct one, ask for a new one
-with a better text. After about 12 pictures for one page, simplify the scene.
+with a better text. The script stops after 12 pictures of one scene, counted over all rounds of
+review. What went wrong 12 times is something the model cannot draw, such as how a machine
+works. Then show something else with `--new-scene`: another subject when the request does not
+name this one, or this one from where that part is not in view.
 
 | Page | `--style` | `--ratio` |
 | --- | --- | --- |
@@ -69,6 +72,11 @@ down the middle. `"colored": "right"` swaps the sides. `paper` is `A3`, `A4`, `A
 
 It traces the outlines, so that they print sharp, and takes the uncolored half from the same
 picture, so that both halves match. It writes `<theme>/book.pdf` and a picture of each page in
-`/tmp/pages`, and prints the size of each page and how much of its halves is colored. It fails
-when that is not what `book.json` asks for, or when there are black patches. Then choose or
-ask for another picture. Never change the script or the numbers to make it pass.
+`/tmp/pages`, and prints the size of each page and how much of its colored picture is white. It
+fails when a page is not what `book.json` asks for, when it has black patches, or when more
+than 20% of a colored picture is white. Then choose or ask for another picture. When the white is
+right, such as a dancer's white skirt, name it on that page: `"white": "the skirt is white cloth"`.
+
+Never change the script or the numbers to make it pass, and never put a script of your own
+between a picture and the book. Cleaning a picture up breaks its lines and erases small things
+such as faces.

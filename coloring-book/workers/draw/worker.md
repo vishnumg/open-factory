@@ -54,15 +54,21 @@ as a black patch cannot be colored.
 3. **Ask for pictures,** and open each one by itself. Look for wrong hands, faces and legs,
    parts that do not join, tools that could not work, things that belong to another place,
    and lines that end in nothing. Image models get these wrong often.
-4. **Choose the best one, or ask again** with a text that says what was wrong. A nearly
+4. **Hold it against your own text.** Go through what you asked for, one thing at a time, and say
+   what the picture shows instead: the model quietly swaps a costume or leaves out a part.
+5. **Choose the best one, or ask again** with a text that says what was wrong. A nearly
    right picture is not right.
-5. **Build the book and open every page of it** in `/tmp/pages`, by itself and as a stranger
-   would. A sheet of small pictures hides what is wrong.
+6. **Build the book and open every page of it** in `/tmp/pages`, by itself and as a stranger
+   would. A sheet of small pictures hides what is wrong. Do this after the last build: when
+   anything changed, also a setting for all pages, look at all pages again.
 
 The review goes through every part of the request, and sends back a page whose subject is
 hard to recognize or badly built, that has stray or tangled lines or black patches, or whose
 detail is not what was asked for. When the book comes back, fix every finding, and leave the
-pages without findings alone.
+pages without findings alone. First find out where a fault comes from: open the picture in the
+folder and the page in the PDF next to each other. If the picture is right and the page is not,
+a new picture does not help. Then the fault is in `book.py`: say so, with the page and what it
+loses.
 
 If the image model cannot be reached or refuses, say so, with its message, and open no pull
 request. Do not draw the pages yourself instead.

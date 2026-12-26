@@ -14,7 +14,8 @@ Layouts:
     sample  the picture twice: colored on the left half, outlines on the right half
 
 "colored": "right" on a page swaps the sides of half and sample. "paper" is A3, A4, A5,
-Letter or [width, height] in millimetres, in portrait.
+Letter or [width, height] in millimetres, in portrait. "white" on a page says what is white
+in its colored picture on purpose, such as "the skirt is white cloth".
 
 The outlines are traced, so they print sharp at any size, whatever the size of the picture.
 """
@@ -41,14 +42,32 @@ GAP = 10
 SCALE = 4
 # A line is thinner than this many millimetres. What is thicker prints as a black patch.
 THICK = 2.5
+# A line is this much darker than the lightest place near it, however faint or colored it is.
+DARKER = 0.8
+# How far "near" reaches, in pixels of the picture.
+NEAR = 9
+# More white than this, in percent of a colored picture, is a part that was left uncolored.
+WHITE = 20
 
 
 def outlines(picture: Image.Image, colored: bool) -> numpy.ndarray:
-    """Where the black lines are, in a larger copy of the picture."""
+    """Where the lines are, in a larger copy of the picture."""
     size = (picture.width * SCALE, picture.height * SCALE)
-    large = numpy.asarray(picture.resize(size, Image.Resampling.LANCZOS))
     # The strongest channel is low only in black. A deep blue or red has a high one.
-    lines = large.max(axis=2) < (100 if colored else 140)
+    large = numpy.asarray(picture.resize(size, Image.Resampling.LANCZOS)).max(axis=2)
+    small = numpy.asarray(picture).max(axis=2)
+    # One limit for the whole picture breaks thin lines into dashes and loses fine patterns,
+    # because their gray and brown lines pass above it. So compare with what is around them.
+    lightest, darkest = (
+        numpy.asarray(Image.fromarray(near).resize(size, Image.Resampling.BILINEAR)).astype(int)
+        for near in (
+            ndimage.grey_closing(small, size=(NEAR, NEAR)),
+            ndimage.minimum_filter(small, size=3),
+        )
+    )
+    # Halfway between the two is the edge of a line, so it stays as thin as it was drawn.
+    lines = (large < lightest * DARKER) & (large < (lightest + darkest) // 2)
+    lines |= large < (100 if colored else 140)
     found, count = ndimage.label(lines, numpy.ones((3, 3)))
     sizes = numpy.bincount(found.ravel(), minlength=count + 1)
     specks = sizes < (2 * SCALE) ** 2
@@ -118,8 +137,11 @@ def fit(box: pymupdf.Rect, width: int, height: int) -> pymupdf.Rect:
     return pymupdf.Rect(x - w, y - h, x + w, y + h)
 
 
-def add_page(book: pymupdf.Document, folder: Path, about: dict, paper: tuple) -> float:
-    """Returns how much of the page is black patches, in square millimetres."""
+def add_page(
+    book: pymupdf.Document, folder: Path, about: dict, paper: tuple
+) -> tuple[float, float]:
+    """Returns how much of the page is black patches, in square millimetres, and how much of a
+    colored picture is white, in percent of the picture without its lines."""
     layout, side = about["layout"], about.get("colored", "left")
     if layout not in LAYOUTS or side not in ("left", "right"):
         sys.exit(f"Unknown layout: {about}")
@@ -141,6 +163,7 @@ def add_page(book: pymupdf.Document, folder: Path, about: dict, paper: tuple) ->
         boxes = {side: whole}
     places = {name: fit(box, *picture.size) for name, box in boxes.items()}
 
+    white = 0.0
     if layout != "lines":
         colors, place = fills(picture, lines), places[side]
         if layout == "half":
@@ -152,6 +175,7 @@ def add_page(book: pymupdf.Document, folder: Path, about: dict, paper: tuple) ->
                 place.x1 = middle
             else:
                 place.x0 = middle
+        white = 100 * float((numpy.asarray(colors).min(axis=2) > 235).mean())
         data = io.BytesIO()
         colors.save(data, "PNG")
         page.insert_image(place, stream=data.getvalue(), keep_proportion=False)
@@ -162,7 +186,7 @@ def add_page(book: pymupdf.Document, folder: Path, about: dict, paper: tuple) ->
     reach = max(1, round(THICK / 2 / one))
     padded = numpy.pad(lines, 1)
     thick = ndimage.distance_transform_edt(padded) > reach
-    return float(thick.sum() * one * one)
+    return float(thick.sum() * one * one), white
 
 
 def coloring(page: pymupdf.Page) -> tuple[float, float]:
@@ -185,12 +209,12 @@ def main() -> None:
     if about.get("landscape"):
         paper = (max(paper), min(paper))
     book = pymupdf.open()
-    patches = [add_page(book, folder, page, paper) for page in about["pages"]]
+    measures = [add_page(book, folder, page, paper) for page in about["pages"]]
     book.save(folder / "book.pdf", garbage=4, deflate=True)
 
     wrong = False
-    for page, asked, patch in zip(
-        pymupdf.open(folder / "book.pdf"), about["pages"], patches, strict=True
+    for page, asked, (patch, white) in zip(
+        pymupdf.open(folder / "book.pdf"), about["pages"], measures, strict=True
     ):
         size = [round(length / POINTS) for length in page.rect.br]
         left, right = coloring(page)
@@ -206,9 +230,12 @@ def main() -> None:
                 problems.append(f"color on the {name}")
         if patch > 20:
             problems.append(f"black patches of {patch:.0f} square mm")
+        if white > WHITE and not asked.get("white"):
+            problems.append("parts left uncolored")
         page.get_pixmap(dpi=100).save(f"/tmp/pages/{page.number + 1}.png")
         print(
-            f"page {page.number + 1}: {size[0]} x {size[1]} mm, colored {left}% left and {right}% right,",
+            f"page {page.number + 1}: {size[0]} x {size[1]} mm,",
+            f"{white:.0f}% of the colored picture is white," if with_color else "no color,",
             "; ".join(problems) or "OK",
         )
         wrong = wrong or bool(problems)

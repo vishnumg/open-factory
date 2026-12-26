@@ -2,7 +2,8 @@ Make the coloring book that was asked for.
 
 If this came back from review or from the requester, change the book as they say, on the
 same branch and pull request. If that pull request is already merged, start a new branch
-from the default branch and open a new one. Otherwise:
+from the default branch and open a new one. A scene that you chose yourself is not part of the
+request: when review finds the same thing wrong with it twice, show another one. Otherwise:
 
 1. List everything the request asks for: theme, pages, paper, color, who it is for, and
    anything else. Your instructions fill in only what it leaves open.
