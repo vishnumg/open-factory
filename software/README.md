@@ -101,7 +101,11 @@ one, but only 1.0 passes. A task that breaks off has no grades from the end, and
 ### Improvement rounds
 
 A round reads the factory's past tasks, with what reviewers and authors said to each
-other there and on the pull requests, changes one thing, and compares the
+other there and on the pull requests. For each result that was not acceptable it
+works out why the factory made it that way. It acts on a proven cause, also from a single
+task, on your corrections, and on a likely cause seen in two tasks. It makes the one
+change that best keeps the problem away, a repair or a check before more instructions,
+tries it on the case it comes from, and compares the
 current and the changed factory on the same test tasks. Review adopts a change
 only when it meets the rule in `workers/review/worker.md`, and sends anything that
 touches the tests, the scorers, review, merging, the gates, secrets or the improve

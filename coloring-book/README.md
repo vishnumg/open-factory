@@ -42,8 +42,10 @@ the review does. Its grade changes nothing about the book. Improvement rounds le
 
 ## Improvement rounds
 
-A round looks for what went wrong more than once, or what you corrected, in the tasks of
-the last 30 days. It tries one change, runs the old and the new factory on the same test
+A round looks for what went wrong, or what you corrected, in the tasks of the last 30 days,
+and works out why the factory made it that way. It acts on a proven cause, also from a single
+book, on your corrections, and on a likely cause seen in two books. It makes the one change
+that best keeps the problem away, a repair or a check before more instructions, runs the old and the new factory on the same test
 tasks, three times each, and opens a pull request here. The review worker applies the
 rule in [its instructions](workers/review/worker.md) and closes a change that did not win.
 You merge one that did.
