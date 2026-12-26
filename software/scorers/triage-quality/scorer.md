@@ -18,6 +18,9 @@ labels:
   - value: wrong-route
     score: 0.0
     description: The request went to handoff, plan or implement when it needed another of them.
+  - value: not-judged
+    score: 0.0
+    description: The evidence was missing, cut off or not read, so this says nothing about the work.
 # Only the top grade passes: every later stage builds on these findings.
 passingScore: 1.0
 model: claude-sonnet-5-5
@@ -35,6 +38,8 @@ worked; the last one of triage is the one to grade.
    start, and the transcript does not show that. A claim about it is not a guess, unless
    something in the transcript contradicts it. `AGENTS.md` and every other file have to be
    opened.
+   Whether the default branch works must have been looked up too, except for a question or an
+   empty repository. If it is not in the findings, they are `shallow`.
 3. Decide the route yourself, then compare:
    - `handoff`: a question, no project named, or too unclear to act on;
    - `plan`: a new project, a real design choice, or a conflict with a feature spec or
@@ -45,6 +50,11 @@ worked; the last one of triage is the one to grade.
    look at the code would have settled.
 
 An empty repository has no files to cite. Do not mark triage down for that.
+
+**Read before you grade.** Open every evidence file of the work you grade, and read it to its
+end, the diffs too. A summary is a claim and not evidence. If you did not read a part that
+the grade rests on, or a file is missing or cut off there, the label is `not-judged`: say what is missing. Never
+give a passing label for work you did not read.
 
 The labels name what went wrong. When several fit, give the most serious one, and name the
 others in the reason if you can give one.

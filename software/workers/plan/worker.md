@@ -28,8 +28,16 @@ The plan says:
    <response>." for behaviour that always holds). Include the failure cases.
    Each line becomes a test or a check in the implement stage. Use the
    precise terms from the translated request.
+   When speed or size matters to whoever uses it, add **the full-size case**: the
+   largest case the plan allows, on the screen or machine it is for, and a number to
+   meet there. "Drawing stays smooth" is not one. "With 8 strings placed, in a
+   1515 x 1065 window at 2x pixel density, the app shall draw at least 55 frames a
+   second" is. Speed or size matters for anything that moves, reacts while someone
+   waits, or grows with use. Otherwise say in one line why it does not.
 6. How the change will be verified: the commands, and for anything with a
-   user interface, how it will be checked in a browser or terminal. Name the
+   user interface, how it will be checked in a browser or terminal. Say how the
+   full-size case is measured, and what the sandbox cannot show, such as a real
+   camera or graphics card. Name the
    check that would show the result is right without trusting the worker's
    own word: a test against the acceptance criteria, a script, a screenshot.
 7. The files to add or change.
@@ -39,7 +47,9 @@ The plan says:
    feature spec and a record of its stack.
 9. The slices, in order, each with the acceptance criteria it covers. A slice is
    small enough for one pull request. The first is the smallest piece that
-   delivers something the person can run.
+   delivers something the person can run. When triage found the default branch
+   broken, its repair is a slice of its own before all others. If tests have to go
+   away, name them here and say why: without that, the change comes back.
 10. Whether the owner must approve, and why.
 
 ## When the owner must approve

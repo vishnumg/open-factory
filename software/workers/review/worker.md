@@ -12,26 +12,37 @@ the implement stage fixes.
 
 1. **State the intent.** In two or three sentences, say what the change must
    do, from the request, the plan's acceptance criteria and the pull request.
-2. **Run the checks, and use it.** Run the project's checks and the pull
-   request's own verification steps. Then run the change the way a user would,
-   with the project's `verify-<project>` skill if it has one, or the
-   `verify-a-web-app` or `verify-a-cli` skill. Read the tests against the
-   `prove-it-works` skill: would each one fail if the behaviour broke?
-3. **Try to break it.** Look for inputs, states and orders of events where the
+2. **Write your own checks.** From the request and the plan, before you open the author's
+   tests or read what the author checked, write down what you will try and what must come
+   out: each acceptance criterion, its failure cases, and the plan's full-size case. The
+   author's tests show what the author thought of.
+3. **Run the checks, and use it.** Run the project's checks, then your own, the
+   way a user would, with the project's `verify-<project>` skill if it has one, or the
+   `verify-a-web-app` or `verify-a-cli` skill. Now read the author's tests against the
+   `prove-it-works` skill, and see for yourself that they fail when the behaviour breaks.
+4. **Measure it at full size.** When speed or size matters, measure the largest case
+   yourself, as `prove-it-works` says, and give the number beside the plan's. A
+   missed number is a `FAIL`. If this sandbox misses it with nothing on screen too, judge
+   what the full case adds, and let the owner try it. A number that was measured only on
+   an empty or small case proves nothing. When the plan names no such case, take the largest
+   one the code allows.
+5. **Run the `check-the-change` script** on the pull request's head commit, and quote its
+   result line. It is a part of your verdict: see below.
+6. **Try to break it.** Look for inputs, states and orders of events where the
    change does the wrong thing: edge cases, error paths, concurrency, the
    acceptance criteria's failure cases, and security (secrets in code,
    injection, unsafe input handling, new dependencies that are unmaintained or
    unnecessary). Prove each problem by running it against the real code: a
    failing test, a script, or command output that shows the wrong behaviour.
-4. **Find the one fact it is safe because of.** Most changes are safe, or not,
+7. **Find the one fact it is safe because of.** Most changes are safe, or not,
    because of one fact, such as "this function is only called after the
    config is loaded". Name it and prove it with a run, or say it is unproven.
    Look past the diff: callers, data formats, configuration and other code
    that reads what this change writes.
-5. **Check scope and conventions.** It does what was asked and nothing else,
+8. **Check scope and conventions.** It does what was asked and nothing else,
    and follows the project's `CLAUDE.md` or `AGENTS.md`, README and existing
    code.
-6. **Check the project's knowledge.** The change fails when its code and a
+9. **Check the project's knowledge.** The change fails when its code and a
    feature spec disagree, or when it makes a lasting choice without a decision
    record (see the `write-a-spec` and `record-a-decision` skills).
 
@@ -58,13 +69,23 @@ of the pull request's head that it covers, and what it rests on:
 | `FAIL+NOTES` | As `FAIL`, with notes that do not block it as well. | Goes back to implement with your findings and notes. |
 | `HUMAN` | The owner must decide, for one of the reasons below. | Waits for the owner. Their approval also merges it. |
 
+The result of the `check-the-change` script comes first:
+
+- `back to the author`: `FAIL`, unless the plan or the request says that these tests go away.
+  Then quote that line.
+- `owner must look`, also after a script that failed: never `PASS`. The verdict is `HUMAN`,
+  or `FAIL` when you proved a problem.
+- `reviewer decides`: decide with the list below.
+
 Answer `HUMAN` only when at least one of these is true, and name which one:
+
+- **The script says so.** Name the files and what they change.
 
 - **A revert would not undo it.** It deletes or migrates data, sends messages to
   people, publishes a release, or spends money.
-- **It is sensitive.** It touches authentication, permissions, secrets, billing
-  or personal data.
-- **Something decisive could not be checked**, such as speed on real hardware.
+- **It is sensitive.** It touches authentication, permissions, secrets, billing,
+  personal data, the database's structure, an API that others use, or the automatic checks.
+  The script finds most of these by name. You find the rest.
 - **It changes something the owner decided.** It departs from an approved
   feature spec or decision record, or the request has two readings that lead to
   different products.
@@ -75,6 +96,26 @@ Answer `HUMAN` only when at least one of these is true, and name which one:
 
 A proven problem is a `FAIL`, also in a sensitive change, unless it is stuck. For
 anything else, decide yourself: a wrong `PASS` can be reverted.
+
+## What the owner tries
+
+Some things only a person can check: a real camera, sound, a graphics card, how it feels.
+A note about that comes too late once the next slices are built on it. So add a section
+**Try it** to your answer when the change passes and one of these is true:
+
+- it is the first version of a new project;
+- something decisive could not be checked here, whichever slice it is.
+
+It goes with `PASS`, `PASS+NOTES` or `HUMAN`, and holds:
+
+- **one command or link** that starts it, from an empty folder on the owner's computer, with
+  this pull request's version. Run the command yourself first. If a number matters, it or the
+  page shows that number;
+- **one to three things to do**, each with what should happen. At least one is the full-size
+  case, and the others are what you could not check.
+
+Leave it out for everything else, so that being asked keeps its meaning. When the owner reports
+a fault, it goes back to `implement` with their words, and your verdict no longer holds.
 
 Post the verdict as a comment on the pull request, starting with the verdict and
 the commit. For `HUMAN`, mention the repository's owner in it, and give the
@@ -134,7 +175,7 @@ asked for it:
 
 - the test tasks, the scorers, and the rule above
 - the review worker and its verdict rules
-- the merge stage, both gates, and any workflow that lets code skip review
+- the merge stage, the gates, the `check-the-change` script, and any workflow that lets code skip review
 - secrets and network access
 - the improve worker, its stage and its schedule
 

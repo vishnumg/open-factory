@@ -52,4 +52,5 @@ pip install superqode==2.50.1
 python check.py
 ```
 
-The same check runs on every pull request.
+The same check runs on every pull request, with the tests of the factories' scripts
+(`python -m pytest tests`).

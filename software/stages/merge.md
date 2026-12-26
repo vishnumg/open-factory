@@ -7,10 +7,26 @@ extra commits changed under **Not checked**.
 
 1. **Check the commit.** Compare the pull request's head commit with the one the
    verdict covers. If they differ, merge nothing and say that a newer commit
-   needs review.
+   needs review. Then run the `check-the-change` script on it, except for an improvement
+   round. If it says `owner must look` and the owner has not approved this commit at the
+   `approval` gate, merge nothing and say that it needs a new review.
 2. **Wait for the checks.** `gh pr checks <url> --watch` follows them. A project
    without checks has only the ones review ran, so say that. If a check fails or
    the branch conflicts, merge nothing and say what failed.
+   Then **try it together with the newest default branch**, because two changes that each
+   pass can break each other. Fetch, and when the default branch has commits that the pull
+   request does not (`git merge-base --is-ancestor origin/<default branch> <sha>` fails),
+   merge the two in your checkout only, and run the project's checks on the result:
+
+   ```sh
+   git checkout --detach origin/<default branch>
+   git merge --no-commit --no-ff <sha>
+   ```
+
+   Never push it: the commit to merge stays the reviewed one. Undo it with
+   `git merge --abort`. If a check fails that passes on the default branch alone, merge
+   nothing and say what failed. Fetch once more before step 3, and
+   repeat this when the default branch moved.
 3. **Merge that commit and no other:**
    `gh pr merge <url> --squash --delete-branch --match-head-commit <sha>`, or
    the merge method the project requires. Never pass `--admin`, never change

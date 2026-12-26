@@ -16,7 +16,11 @@ in the repository checked out under /workspace.
   Fix the cause.
 - Build in small steps that each end in a passing check, and commit each one.
   Prove the change with the `prove-it-works` skill: tests for each acceptance
-  criterion in the plan, checking behaviour rather than internals.
+  criterion in the plan, checking behaviour rather than internals. See each new test
+  fail without the change, and measure the plan's full-size case.
+- Never delete a test or switch one off to get a passing check. A test goes away only
+  when the plan or the request says so.
+- When the slice is the repair of a broken default branch, do only that.
 - For a bug report, follow the `fix-a-bug` skill.
 - Install what the project needs that the sandbox lacks, honouring its version
   files (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `go.mod` and the
@@ -26,6 +30,9 @@ in the repository checked out under /workspace.
   check it the way a user would: with the project's own `verify-<project>` skill
   in `.claude/skills/` when it has one, otherwise with `verify-a-web-app` or
   `verify-a-cli`.
+- Run the `check-the-change` script on your last commit. When it answers `back to the
+  author`, bring the tests back. When it answers `owner must look`, leave the change as
+  it is and say so in the pull request.
 - For a new project, follow the `start-a-project` skill.
 - Commit the plan's changes to feature specs and decision records in the same
   pull request as the code. Without a plan, edit the feature spec yourself when
@@ -44,7 +51,8 @@ in the repository checked out under /workspace.
   - `## Scope`: what the change deliberately leaves out.
   - `## Tradeoffs`: only the rejected alternatives a reviewer would ask about.
   - `## Blast radius`: what else this could affect, and why it is safe.
-  - `## Verification`: each check, its command and its result, and what you
+  - `## Verification`: each check, its command and its result, how each new test
+    failed without the change, the full-size case with its number, and what you
     could not check.
 
 When review or merge sends a change back and its pull request is still open,

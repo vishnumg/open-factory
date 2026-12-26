@@ -6,6 +6,6 @@ Triage the incoming request.
    anything in them it conflicts with.
 4. Translate the request with the `translate-intent` skill.
 5. Identify the project's kind, its stack, how it verifies itself, and the
-   parts of the code involved.
+   parts of the code involved. Check whether the default branch works.
 6. Pick the route: handoff, plan or implement.
 7. Report your findings and open questions.

@@ -45,8 +45,8 @@ blueprint:
       outputs: >-
         The request translated into precise terms with a one-line explanation
         of each, what is being asked, the project's kind and stack, how the
-        project verifies itself, the feature specs and decision records it
-        touches with any conflict, and the route: implement, plan or handoff.
+        project verifies itself, whether its default branch works, the feature
+        specs and decision records it touches with any conflict, and the route: implement, plan or handoff.
       prompt:
         file: stages/triage.md
       to:
@@ -63,7 +63,8 @@ blueprint:
       inputs: The triage findings, and the owner's comments when the plan comes back.
       outputs: >-
         The plan: the translated request, the approach, the stack for a new
-        project, the acceptance criteria, how the change will be verified, the
+        project, the acceptance criteria with the full-size case, how the
+        change will be verified, the
         files to change or add, the drafted changes to feature specs and
         decision records, and the slices in order. Its last line says whether
         the owner's approval is needed, and why.
@@ -90,7 +91,8 @@ blueprint:
         back. After a merge, the slices that remain.
       outputs: >-
         The pull request's URL and head commit, the acceptance criteria it
-        covers, the checks that were run and their results.
+        covers, the checks that were run and their results, and the result of
+        the check-the-change script.
       prompt:
         file: stages/implement.md
       to: review
@@ -101,16 +103,27 @@ blueprint:
         or the pull request of an improvement round.
       outputs: >-
         One verdict with the full commit SHA it covers: PASS, PASS+NOTES, FAIL,
-        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it; for
+        FAIL+NOTES or HUMAN, with the findings, notes or reason behind it; the
+        result line of the check-the-change script; a Try it section when the
+        owner has to try the change; for
         each acceptance criterion whether it is met, not met or could not be
         checked, and why; and whether the pull request is from an improvement
         round.
       prompt:
         file: stages/review.md
       gates:
-        # Only a HUMAN verdict waits for a person.
+        # Before more is built on it, the owner tries what no worker can check.
+        try-it:
+          when: The review's answer has a Try it section, and the verdict is not FAIL or FAIL+NOTES.
+          prompt: Please try it now, before more is built on it. The review's Try it section has the command and what to do. Does it work? If not, say what you saw.
+          outputs: >-
+            'works' ('approved' means the same), or what went wrong in the
+            person's own words. 'something is wrong' alone is not enough: ask
+            what they saw.
+          x-answers: [works, something is wrong]
+        # Only a HUMAN verdict waits for a person's approval.
         approval:
-          when: The review's verdict is HUMAN.
+          when: The review's verdict is HUMAN, and the owner reported no fault at the try-it gate.
           prompt: The review explains why this change needs you, and ends with one question. Approving also merges it. Approve it, or say what to change.
           outputs: "'approved' to merge, or 'changes' with what to change."
           x-answers: [approved, changes]
@@ -120,9 +133,13 @@ blueprint:
             The pull request is from an improvement round, and the verdict is
             FAIL or FAIL+NOTES or the approval gate asked for changes.
         - stage: implement
-          when: The verdict is FAIL or FAIL+NOTES, or the approval gate asked for changes.
+          when: >-
+            The verdict is FAIL or FAIL+NOTES, the owner reported a fault at the
+            try-it gate, or the approval gate asked for changes.
         - stage: merge
-          when: The verdict is PASS or PASS+NOTES, or the approval gate approved the change.
+          when: >-
+            The verdict is PASS or PASS+NOTES, or the approval gate approved the
+            change, and the owner reported no fault at the try-it gate.
     merge:
       worker: review
       inputs: >-
@@ -136,14 +153,16 @@ blueprint:
         file: stages/merge.md
       to:
         - stage: review
-          when: Nothing was merged, because the pull request has a newer commit than the reviewed one.
+          when: >-
+            Nothing was merged, because the pull request has a newer commit than
+            the reviewed one, or needs the owner's approval and does not have it.
         - stage: implement
           when: >-
             The merge was reverted, a person's merge broke the default branch,
-            or nothing was merged because a check failed or the branch
-            conflicts.
+            or nothing was merged because a check failed, also together with the
+            newest default branch, or the branch conflicts.
         - stage: implement
-          when: The change was merged and a slice of the plan remains.
+          when: The change was merged and a slice remains, of the plan or after the repair of a broken default branch.
         - stage: handoff
           when: The change was merged and nothing remains, or GitHub waits for a person to merge it.
     handoff:
@@ -153,7 +172,11 @@ blueprint:
         sentence, then say what was merged, with links to the pull requests,
         and how to run or try it. Add the review's notes, and the terms from
         the translated request with their one-line explanations, so the
-        requester learns them. For a question, the reply is the answer. End with
+        requester learns them. After the first merge of a new project, give the
+        link to its branch settings, https://github.com/OWNER/NAME/settings/branches,
+        and say that a rule there which requires the project's checks to pass is
+        the only real lock on its main branch, and that only they can set it.
+        For a question, the reply is the answer. End with
         the criteria list under three headings, leaving out any that would be
         empty: Done, Not checked (with the reason for each) and Remaining. If a
         pull request waits for a person to merge it, say so first, and what

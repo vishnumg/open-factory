@@ -15,6 +15,9 @@ change with a user interface, load it in a real browser.
    - it loads, with no errors in the console and no failed requests;
    - the changed part of the page is there and responds to input;
    - a screenshot of it, saved under `/tmp`, looks right when you read it.
+   - when speed matters, the full-size case (see `prove-it-works`): set the plan's
+     `viewport` and `deviceScaleFactor`, fill the page with the largest case, and
+     count `requestAnimationFrame` calls over three seconds, empty and full.
 4. For apps that use the camera or microphone, launch Chromium with
    `--use-fake-ui-for-media-stream` and `--use-fake-device-for-media-stream`
    for a fake camera and microphone.
